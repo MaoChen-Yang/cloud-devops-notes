@@ -64,9 +64,12 @@ aliases:
 
 ### 已核准標籤清單
 - `ai/llm-wiki` — LLM Wiki 知識管理模式與 AI 協作維護
+- `aws/architecture` — AWS 核心服務架構實作與資源治理
+- `aws/cloudwatch` — AWS CloudWatch 指標、告警、日誌與儀表板監控
 - `devops/ci-cd` — 自動化建置、測試與部署流程（GitHub Actions 等）
 - `devops/github-pages` — GitHub Pages 靜態網站託管與設定
 - `devops/git` — Git 版本控制與分支工作流
+- `devops/monitoring` — 系統觀測性、告警通知與事故應變
 - `tools/obsidian` — Obsidian 編輯器、圖譜、雙向連結與外掛技巧
 - `tools/quartz` — Quartz v4 靜態網站框架設定與客製化
 - `notes/workflow` — 個人寫作、審查與學習歷程方法論

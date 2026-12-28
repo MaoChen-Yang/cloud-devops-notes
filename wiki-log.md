@@ -25,4 +25,9 @@
   - 更新 `content/index.md`（個人簡介潤色、7 大技能清單、作品集與文章分類，`study-blog` 與 `docker-study-blog` 僅放連結）及 `quartz.config.ts`、`quartz.layout.ts` 標題與頁尾連結。
   - 新增 `content/articles/luanti-r5-monitoring-postmortem.md`（Luanti 維運賽 R5 監控攻防實錄）與 `content/articles/aws-classic-architecture-ten-chapters.md`（AWS 經典架構十章實作）；皆僅使用已確認事實，未確認細節與截圖保留 `TODO` / Placeholder，不含 Email、AWS 帳號 ID 或組員真名。
   - 於 `WIKI_SCHEMA.md` 補登受控標籤：`aws/architecture`、`aws/cloudwatch`、`devops/monitoring`。
+- **[LINT/PR]** 於分支 `profile/natural-tone` 將首頁與兩篇 AWS／監控文章改寫為自然輕鬆語氣（第一人稱、短句、白話比喻在前、術語在後），並依 Notion 實作筆記補齊兩篇 `TODO` 細目：
+  - 更新 `content/index.md` 與 `quartz.config.ts` 標題為「茂辰的雲端學習筆記」，技能清單改為「我最近在練這些」自然敘述。
+  - 更新 `content/articles/luanti-r5-monitoring-postmortem.md` 標題為「第一次守伺服器就被同學圍攻：我的監控攻防日記」，補齊 T12～T15 監控建置、第一波延遲約 8 分鐘與未綁 SNS 問題、中場 P0 補綁 4 支告警及第二波 1～3 分鐘內寄信驗證紀錄（組員僅以 `R1`～`R7` 標示）。
+  - 更新 `content/articles/aws-classic-architecture-ten-chapters.md` 標題為「在 AWS 上從零蓋一座經典架構：十章實作紀錄」，依實際 10 章 47 動作補齊每章服務與心得（修正為實際實作的 Budgets／S3／VPC／IAM／EC2／Docker／CloudWatch／Synthetics／SNS／CloudTrail）及反序清場步驟。
+  - 通過 `wiki-lint.ps1`（0 error / 0 warning）、`test-wiki-lint.ps1`（9/9）與隱私掃描（0 email／0 帳號 ID／0 真名／0 Slack 或班級內部資訊），所有截圖維持 placeholder。
 

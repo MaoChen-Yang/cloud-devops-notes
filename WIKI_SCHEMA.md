@@ -66,6 +66,7 @@ aliases:
 - `ai/llm-wiki` — LLM Wiki 知識管理模式與 AI 協作維護
 - `aws/architecture` — AWS 核心服務架構實作與資源治理
 - `aws/cloudwatch` — AWS CloudWatch 指標、告警、日誌與儀表板監控
+- `database/mysql` — 關聯式資料庫正規化、SQL 查詢、索引、交易與備份
 - `devops/ci-cd` — 自動化建置、測試與部署流程（GitHub Actions 等）
 - `devops/docker` — Docker 映像檔、容器、Dockerfile、Compose 與交付流程
 - `devops/github-pages` — GitHub Pages 靜態網站託管與設定
@@ -73,8 +74,11 @@ aliases:
 - `devops/kubernetes` — Kubernetes 叢集建置、核心元件、網路與資源物件部署
 - `devops/monitoring` — 系統觀測性、告警通知與事故應變
 - `devops/prometheus` — Prometheus 指標抓取、PromQL 查詢與告警規則
+- `linux/server` — Linux 伺服器架構、網路服務、儲存、監控與災難復原
 - `network/cisco` — Cisco IOS、交換器、VLAN、路由、NAT 與 VPN 實作
+- `security/analysis` — 授權環境資訊蒐集、弱點掃描、Wireshark 封包分析與防護
 - `security/network` — 網路安全存取控制（ACL、Port Security、SSH 與 IPSec 加密）
+- `virtualization/vmware` — VMware vSphere、ESXi、vSwitch、iSCSI 與 vMotion 虛擬化實作
 - `tools/obsidian` — Obsidian 編輯器、圖譜、雙向連結與外掛技巧
 - `tools/quartz` — Quartz v4 靜態網站框架設定與客製化
 - `notes/workflow` — 個人寫作、審查與學習歷程方法論

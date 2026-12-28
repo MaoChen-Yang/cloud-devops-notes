@@ -21,3 +21,4 @@
 - **[PUBLISH]** 調整首頁結構與頁尾連結，新增 `content/articles/luanti-r5-monitoring-postmortem.md` 與 `content/articles/aws-classic-architecture-ten-chapters.md`，並在 `WIKI_SCHEMA.md` 補登 `aws/architecture`、`aws/cloudwatch`、`devops/monitoring` 標籤。
 - **[LINT]** 更新首頁與兩篇 AWS／監控文章的標題與內容細節，依實作筆記補齊各章步驟與監控攻防時間軸，確認無敏感資訊外洩並通過 `wiki-lint.ps1` 與單元測試。
 - **[LINT]** 整理 `.github/workflows/deploy.yml` 顯示名稱、更新 `README.md` 與 `wiki-log.md` 說明，並移除 `quartz.config.ts` 重複的 `pageTitleSuffix`。
+- **[PUBLISH]** 新增 `content/articles/prometheus-monitoring-practice.md`（Prometheus 監控實作：從指標收集到告警）與 `content/articles/docker-container-practice.md`（Docker 容器實作：從映像檔到 Compose），同步更新 `content/index.md` 文章分類與技能介紹，並在 `WIKI_SCHEMA.md` 補登 `devops/docker`、`devops/prometheus` 標籤。

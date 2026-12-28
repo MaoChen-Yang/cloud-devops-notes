@@ -70,6 +70,7 @@ aliases:
 - `devops/docker` — Docker 映像檔、容器、Dockerfile、Compose 與交付流程
 - `devops/github-pages` — GitHub Pages 靜態網站託管與設定
 - `devops/git` — Git 版本控制與分支工作流
+- `devops/kubernetes` — Kubernetes 叢集建置、核心元件、網路與資源物件部署
 - `devops/monitoring` — 系統觀測性、告警通知與事故應變
 - `devops/prometheus` — Prometheus 指標抓取、PromQL 查詢與告警規則
 - `tools/obsidian` — Obsidian 編輯器、圖譜、雙向連結與外掛技巧

@@ -12,8 +12,8 @@ import * as Plugin from "./quartz/plugins"
  */
 const config: QuartzConfig = {
   configuration: {
-    pageTitle: "MyNetSucc｜雲端與 DevOps 作品集",
-    pageTitleSuffix: " | DevOps Profile & Wiki",
+    pageTitle: "茂辰的雲端學習筆記",
+    pageTitleSuffix: " | 茂辰的雲端學習筆記",
     enableSPA: true,
     enablePopovers: true,
     analytics: null,

@@ -1,4 +1,4 @@
-name: Deploy Quartz site to GitHub Pages
+name: 部落格部署
 
 on:
   push:
@@ -20,37 +20,39 @@ concurrency:
 
 jobs:
   build:
+    name: 建置網站
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout repository
+      - name: 取得程式碼
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
 
-      - name: Setup Node.js
+      - name: 設定 Node.js 環境
         uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: npm
 
-      - name: Install dependencies
+      - name: 安裝相依套件
         run: npm ci
 
-      - name: Build Quartz site
+      - name: 建置 Quartz 靜態網站
         run: node --no-deprecation ./quartz/bootstrap-cli.mjs build
 
-      - name: Upload Pages artifact
+      - name: 上傳 Pages 建置產物
         uses: actions/upload-pages-artifact@v3
         with:
           path: public
 
   test:
+    name: 檢查文章標題與日期
     needs: build
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout repository
+      - name: 取得程式碼
         uses: actions/checkout@v4
-      - name: 每篇已發佈文章都要有 title 和 date
+      - name: 驗證公開文章皆有 title 與 date
         run: |
           find content -name '*.md' -not -path 'content/raw/*' -not -path 'content/templates/*' | while read -r f; do
             grep -q '^title:' "$f" || { echo "缺 title：$f"; exit 1; }
@@ -58,6 +60,7 @@ jobs:
           done
 
   deploy:
+    name: 發布到 GitHub Pages
     needs: test
     if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
     environment:
@@ -65,6 +68,6 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
     steps:
-      - name: Deploy to GitHub Pages
+      - name: 部署至 GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4

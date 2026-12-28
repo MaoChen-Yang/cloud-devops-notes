@@ -2,18 +2,13 @@ import { QuartzConfig } from "./quartz/cfg"
 import * as Plugin from "./quartz/plugins"
 
 /**
- * Quartz 4 網站設定檔
- *
- * 【首次發佈前請確認以下兩項】
- * 1. pageTitle：修改為你的部落格名稱
- * 2. baseUrl：目前設定為 MyNetSucc.github.io/devops-blog（不要加 https://）
- *
- * 完整設定說明：https://quartz.jzhao.xyz/configuration
+ * Quartz 4 網站設定
+ * 官方文件：https://quartz.jzhao.xyz/configuration
  */
 const config: QuartzConfig = {
   configuration: {
     pageTitle: "茂辰的雲端學習筆記",
-    pageTitleSuffix: " | 茂辰的雲端學習筆記",
+    pageTitleSuffix: "",
     enableSPA: true,
     enablePopovers: true,
     analytics: null,

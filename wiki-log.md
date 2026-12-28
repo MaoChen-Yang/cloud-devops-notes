@@ -22,3 +22,4 @@
 - **[LINT]** 更新首頁與兩篇 AWS／監控文章的標題與內容細節，依實作筆記補齊各章步驟與監控攻防時間軸，確認無敏感資訊外洩並通過 `wiki-lint.ps1` 與單元測試。
 - **[LINT]** 整理 `.github/workflows/deploy.yml` 顯示名稱、更新 `README.md` 與 `wiki-log.md` 說明，並移除 `quartz.config.ts` 重複的 `pageTitleSuffix`。
 - **[PUBLISH]** 新增 `content/articles/prometheus-monitoring-practice.md`（Prometheus 監控實作：從指標收集到告警）與 `content/articles/docker-container-practice.md`（Docker 容器實作：從映像檔到 Compose），同步更新 `content/index.md` 文章分類與技能介紹，並在 `WIKI_SCHEMA.md` 補登 `devops/docker`、`devops/prometheus` 標籤。
+- **[PUBLISH]** 新增 `content/articles/kubernetes-cluster-setup.md`（Kubernetes 叢集建置紀錄：Vagrant 三節點環境）與 `content/articles/kubernetes-wordpress-deployment.md`（Kubernetes 資源物件實作：WordPress 與 MariaDB 部署），同步更新 `content/index.md` 的 Kubernetes 分類與技能介紹，並在 `WIKI_SCHEMA.md` 補登 `devops/kubernetes` 標籤。

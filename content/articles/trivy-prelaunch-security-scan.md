@@ -138,4 +138,4 @@ trivy config -o reports/config.txt web/
 - [[docker-container-practice|Docker 容器實作：從映像檔到 Compose]]
 - [[prometheus-monitoring-practice|Prometheus 監控實作：從指標收集到告警]]
 - [[kali-wireshark-security-practice|Kali Linux 與 Wireshark 封包分析]]
-- [[index|茂辰的雲端學習筆記]]
+- [[index|茂辰的雲端與 DevOps 實作筆記]]

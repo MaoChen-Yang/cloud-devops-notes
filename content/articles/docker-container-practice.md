@@ -14,7 +14,7 @@ aliases:
   - "Docker 容器實作"
 ---
 
-這份筆記把兩段容器實作（基礎指令 40 個動作、進階 Dockerfile 與 Compose 10 個動作，加上串接 GitHub Actions 自動推上 Docker Hub）整理成一條連貫的學習路徑。所有操作都在 GitHub Codespaces（練習倉庫 [MyNetSucc/docker-study-blog](https://github.com/MyNetSucc/docker-study-blog)）完成，從最基本的一行 `docker pull` 一路做到多服務編排與自動化交付。
+這份筆記把兩段容器實作（基礎指令 40 個動作、進階 Dockerfile 與 Compose 10 個動作，加上串接 GitHub Actions 自動推上 Docker Hub）整理成一條連貫的學習路徑。所有操作都在 GitHub Codespaces（練習倉庫 [MaoChen-Yang/docker-study-blog](https://github.com/MaoChen-Yang/docker-study-blog)）完成，從最基本的一行 `docker pull` 一路做到多服務編排與自動化交付。
 
 > **截圖說明**：文章內的截圖位置保留為 placeholder，後續補上遮蔽網址與環境資訊後的實測畫面。
 
@@ -144,4 +144,4 @@ docker run --name web -p 8080:80 -v "$PWD/site":/usr/share/nginx/html nginx
 
 - [[prometheus-monitoring-practice|Prometheus 監控實作：從指標收集到告警]]
 - [[hands-on-devops-course-1-1-to-6-2|DevOps 手打實作全紀錄（1-1～6-2）：從 Git 版控、CI/CD 到小組 PR 與衝突解決]]
-- [[index|茂辰的雲端學習筆記]]
+- [[index|茂辰的雲端與 DevOps 實作筆記]]

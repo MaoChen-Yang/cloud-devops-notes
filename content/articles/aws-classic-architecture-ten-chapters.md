@@ -85,4 +85,4 @@ aliases:
 
 - [[luanti-r5-monitoring-postmortem|第一次守伺服器就被同學圍攻：我的監控攻防日記]]
 - [[about-me|關於我：雲端與 DevOps 學習筆記]]
-- [[index|茂辰的雲端學習筆記]]
+- [[index|茂辰的雲端與 DevOps 實作筆記]]

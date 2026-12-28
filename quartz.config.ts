@@ -7,13 +7,13 @@ import * as Plugin from "./quartz/plugins"
  */
 const config: QuartzConfig = {
   configuration: {
-    pageTitle: "茂辰的雲端學習筆記",
+    pageTitle: "茂辰的雲端與 DevOps 實作筆記",
     pageTitleSuffix: "",
     enableSPA: true,
     enablePopovers: true,
     analytics: null,
     locale: "zh-TW",
-    baseUrl: "MyNetSucc.github.io/devops-blog",
+    baseUrl: "maochen-yang.github.io/cloud-devops-notes",
     ignorePatterns: ["private", "raw", "templates", ".obsidian"],
     defaultDateType: "modified",
     theme: {

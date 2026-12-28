@@ -161,4 +161,4 @@ MySQL 常見的邏輯備份工具是 `mysqldump`，能將資料庫結構與資�
 
 - [[kubernetes-wordpress-deployment|Kubernetes 資源物件實作：WordPress 與 MariaDB 部署]]
 - [[linux-server-vmware-practice|Linux Server 與 VMware 虛擬化實作]]
-- [[index|茂辰的雲端學習筆記]]
+- [[index|茂辰的雲端與 DevOps 實作筆記]]

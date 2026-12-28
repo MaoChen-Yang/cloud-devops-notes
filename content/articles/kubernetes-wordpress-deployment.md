@@ -264,4 +264,4 @@ kubectl get svc
 
 - [[kubernetes-cluster-setup|Kubernetes 叢集建置紀錄：Vagrant 三節點環境]]
 - [[docker-container-practice|Docker 容器實作：從映像檔到 Compose]]
-- [[index|茂辰的雲端學習筆記]]
+- [[index|茂辰的雲端與 DevOps 實作筆記]]

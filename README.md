@@ -1,16 +1,16 @@
-# 茂辰的雲端學習筆記（`devops-blog`）
+# 茂辰的雲端與 DevOps 實作筆記（`cloud-devops-notes`）
 
 使用 **Obsidian + Quartz v4 + GitHub Pages** 維護的雲端與 DevOps 學習筆記站。本機以 Obsidian 撰寫 Markdown 與管理雙向連結，推送至 `main` 後由 GitHub Actions 自動建置、檢查並發布到靜態網站。
 
-- **線上站點**：https://mynetsucc.github.io/devops-blog/
-- **原始碼倉庫**：https://github.com/MyNetSucc/devops-blog
+- **線上站點**：https://maochen-yang.github.io/cloud-devops-notes/
+- **原始碼倉庫**：https://github.com/MaoChen-Yang/cloud-devops-notes
 
 ---
 
 ## 目錄結構
 
 ```text
-devops-blog/
+cloud-devops-notes/
 ├── .github/workflows/deploy.yml   # GitHub Actions 部署流程（建置、檢查、發布）
 ├── content/                       # Obsidian Vault 與 Quartz 內容根目錄
 │   ├── .obsidian/                 # 共用 Vault 設定（排除個人工作區暫存）

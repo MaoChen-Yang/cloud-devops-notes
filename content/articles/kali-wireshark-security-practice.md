@@ -95,4 +95,4 @@ aliases:
 
 - [[cisco-nat-acl-ipsec-vpn-lab|Cisco Lab 實作：NAT、ACL 與 IPSec VPN]]
 - [[linux-server-vmware-practice|Linux Server 與 VMware 虛擬化實作]]
-- [[index|茂辰的雲端學習筆記]]
+- [[index|茂辰的雲端與 DevOps 實作筆記]]

@@ -18,3 +18,11 @@
 - **[PUBLISH]** 補齊課程 4-1（`.github/workflows/deploy.yml` 加入 `test` 站檢查 `title`/`date` 並串接 `deploy: needs: test`）與 5-1（以 `update-about` 分支新增 `content/articles/about-me.md` 並更新 `content/index.md`，透過 GitHub PR 審查合併上線）。
 
 - **[PUBLISH]** 發佈學習紀錄文章 `content/articles/hands-on-devops-course-1-1-to-6-2.md`（記錄 2026-12-16 於 `C:\study-blog`、`MyNetSucc/study-blog` 與 `MyNetSucc/team-blog-directory` 手打完成 1-1～6-2 全部 104 動作的歷程、排錯與觀念，不含任何敏感原文），同步更新 `content/index.md` 總目錄並通過 `wiki-lint.ps1` 檢查。
+
+## 2026-12-28
+
+- **[INGEST/PR]** 於分支 `profile/homepage-first-articles` 將網站改造成求職 Profile 主站（尚未合併至 `main`，待 PR 審查）：
+  - 更新 `content/index.md`（個人簡介潤色、7 大技能清單、作品集與文章分類，`study-blog` 與 `docker-study-blog` 僅放連結）及 `quartz.config.ts`、`quartz.layout.ts` 標題與頁尾連結。
+  - 新增 `content/articles/luanti-r5-monitoring-postmortem.md`（Luanti 維運賽 R5 監控攻防實錄）與 `content/articles/aws-classic-architecture-ten-chapters.md`（AWS 經典架構十章實作）；皆僅使用已確認事實，未確認細節與截圖保留 `TODO` / Placeholder，不含 Email、AWS 帳號 ID 或組員真名。
+  - 於 `WIKI_SCHEMA.md` 補登受控標籤：`aws/architecture`、`aws/cloudwatch`、`devops/monitoring`。
+

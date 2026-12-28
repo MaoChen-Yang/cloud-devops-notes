@@ -1,6 +1,6 @@
 ---
-title: "MyNetSucc｜雲端與 DevOps 作品集"
-description: "聚焦 AWS、監控維運與 CI/CD 自動化部署的個人求職 Profile 主站，彙整專案作品、實戰復盤與學習知識庫。"
+title: "茂辰的雲端學習筆記"
+description: "記錄我從零開始摸索 AWS、系統監控、容器與 CI/CD 自動化部署的實作筆記與踩坑心得。"
 date: 2026-12-14
 updated: 2026-12-28
 type: moc
@@ -12,53 +12,50 @@ tags:
   - tools/quartz
 draft: false
 aliases:
+  - "茂辰的雲端學習筆記"
   - "首頁總目錄"
   - "部落格首頁"
 ---
 
-## 個人簡介
+嗨，我是茂辰。這裡是我用來記錄 **雲端與 DevOps** 學習過程的地方。
 
-我正在累積 **雲端與 DevOps** 實作經驗，這裡是我的個人作品集與技術知識庫主站，記錄每一個動手實作的步驟、排錯過程、復盤與觀念整理。
+比起把筆記塞在電腦裡放著長灰塵，我更喜歡把每次動手做完的步驟、踩過的坑、跟同學一起演練的復盤寫下來。寫給未來的自己看，也順便分享給一樣在學雲端的朋友。
 
-- **目前準備方向**：AWS SAA（Solutions Architect Associate）、Git／GitHub 版本控制、CI/CD 自動化部署與資訊安全基礎。
-- **知識庫與發布方式**：以 Obsidian 本地撰寫與審查、LLM Wiki 維護雙向連結，再經由 GitHub Actions 的 `build → test → deploy` 三站自動發布至 GitHub Pages。
+- **寫作與發佈方式**：我平常在自己的電腦上用 Obsidian 寫筆記，再用一套文章互相串連的知識庫規則（LLM Wiki）整理重點。確認沒問題後推上 GitHub，就會透過自動化流程（GitHub Actions）把文章轉成網頁、自動上線到 GitHub Pages。
 - **GitHub**：[MyNetSucc](https://github.com/MyNetSucc)
-- **其他聯絡方式**：`TODO：補上公開 LinkedIn 或不含個資風險的聯絡管道（暫不放 Email）`
-- **延伸閱讀**：[[about-me|關於我：雲端與 DevOps 學習筆記]]
+- **想多認識我一點**：可以先看 [[about-me|關於我：雲端與 DevOps 學習筆記]]
 
 ---
 
-## 技能清單
+## 我最近在練這些
 
-| 領域 | 已知實作與學習內容 | 備註 / 待補 |
-|---|---|---|
-| **AWS** | S3、VPC、EC2、RDS、ALB、CloudFront（雪梨區域主控台十章 47 動作實作與資源清理、保留預算告警）；CloudWatch 告警／儀表板／自訂指標／Log 收集與 SNS 通知 | 準備 AWS SAA 中 |
-| **Docker** | `debris-flow-monitoring` 專案使用 Docker Compose 啟動服務 | `TODO：補充更多 Docker 實戰重點` |
-| **Kubernetes** | `TODO：補充實際操作或學習中的 Kubernetes 內容` | 僅列已實作內容 |
-| **Prometheus** | `debris-flow-monitoring` 專案整合 Prometheus 監控告警 | `TODO：補充具體指標與告警經驗` |
-| **CI/CD** | GitHub Actions `build → test → deploy` 三站品質關卡與 GitHub Pages 自動部署、YAML 縮排排錯、Git Branch／PR 審查與衝突解決 | 見 [[hands-on-devops-course-1-1-to-6-2|DevOps 手打實作全紀錄]] |
-| **Linux / 網路** | Linux 執行權限排錯（GitHub Actions runner）、AWS VPC 網路實作基礎 | `TODO：補充更多 Linux 與網路實作項目` |
-| **資安掃描** | Git 敏感檔案外洩補救觀念與演練（作廢憑證 → `git rm` → `.gitignore`） | `TODO：補充實際使用的資安掃描工具與流程` |
+這陣子我把重心放在「真的動手把東西架起來、壞掉時查得出來」，目前累積的實作經驗大概分成這幾塊：
+
+- **AWS 雲端基礎與架構**：我在雪梨區域（`ap-southeast-2`）用主控台從頭跑完十章、47 個實作動作，親手搭過雲端倉庫（S3）、獨立私有網路（VPC）、虛擬主機（EC2）、臨時工作證（IAM Role）跟稽核監視器（CloudTrail），做完也照相依順序清到只剩每月預算提醒。現在也正在準備 AWS SAA（Solutions Architect Associate）認證。
+- **監控、告警與日誌排查**：不只看主機 CPU，也練過在機器裡裝監控小幫手（CloudWatch Agent）收記憶體、硬碟和網站日誌，搭配外部定時撥測（Synthetics 金絲雀）、雲端廣播站（SNS）寄信通知，還有用查詢語法（Logs Insights）跟操作紀錄（CloudTrail）抓出故障原因。
+- **Git 協作與自動化部署（CI/CD）**：從最基本的分支、開 PR、解衝突，到自己寫 GitHub Actions 的 `build → test → deploy` 三站流程，讓程式碼一推上去就能自動檢查並發佈到 GitHub Pages。中間也解過 YAML 縮排錯誤跟 Linux 執行權限的小坑，細節都記在 [[hands-on-devops-course-1-1-to-6-2|DevOps 手打實作全紀錄]]。
+- **容器與監控整合（Docker / Prometheus）**：在自己的土石流監測小專題裡用 Docker Compose 把服務包起來跑，也接了 Prometheus 做指標監控；AWS 實作和遊戲伺服器演練也都是用 Docker 容器把服務快速開起來。
+- **基礎資安習慣**：練過不小心把敏感檔案推上 Git 時該怎麼補救（先作廢憑證，再移除追蹤並補上 `.gitignore`），平常建雲端資源也養成最小權限、不亂開 SSH 門、做完就清場的習慣。
 
 ---
 
-## 作品集
+## 最近做過的小專案與實戰
 
 ### 1. 土石流即時監測系統（`debris-flow-monitoring`）
 - **原始碼**：[MyNetSucc/debris-flow-monitoring](https://github.com/MyNetSucc/debris-flow-monitoring)
-- **線上展示（Demo）**：[https://mynetsucc.github.io/debris-flow-monitoring/](https://mynetsucc.github.io/debris-flow-monitoring/)
-- **簡介**：自動化土石流即時監測系統，整合 CCTV 抓圖、YOLO11-seg 影像分割判釋、FastAPI 監控台、Docker Compose 與 Prometheus 監控告警（公開展示版使用虛構站點與合成影像）。
+- **線上展示**：[點這裡看 Demo](https://mynetsucc.github.io/debris-flow-monitoring/)
+- **在做什麼**：我把監視器抓圖、AI 影像分割判釋（YOLO11-seg）、網頁監控台（FastAPI）用 Docker Compose 串起來，再接上 Prometheus 做監控告警。公開展示頁用的是虛構站點與合成影像，方便直接點開看流程。
 
-### 2. Luanti 維運賽 R5 監控
-- **完整復盤**：[[luanti-r5-monitoring-postmortem|Luanti 維運賽 R5 監控攻防實錄]]
-- **簡介**：7 人組隊（角色代號 R1～R7）於 AWS 架設遊戲伺服器互攻，負責 **R5 監控**（CloudWatch 告警、SNS 通知、5 格儀表板、在線人數自訂指標、log 收集），在兩波攻防之間補綁未連接 SNS 的告警並於第二波完成寄信驗證。
+### 2. 遊戲伺服器維運攻防：我負責監控那一段
+- **完整日記**：[[luanti-r5-monitoring-postmortem|第一次守伺服器就被同學圍攻：我的監控攻防日記]]
+- **在做什麼**：我們 7 個人（用 `R1`～`R7` 分工）在 AWS 上架了一台 Luanti 遊戲伺服器互相攻防，我擔任 **R5（監控）**。從零搭起 5 格戰情儀表板、在線人數自訂指標、遊戲日誌收集跟告警寄信，還在第一波吃虧後緊急補綁通知，讓第二波攻擊時所有告警都在 1～3 分鐘內順利響起來。
 
-### 3. 本網站：DevOps Profile 與 LLM Wiki 知識庫（`devops-blog`）
+### 3. 就是你現在看到的這個網站（`devops-blog`）
 - **原始碼**：[MyNetSucc/devops-blog](https://github.com/MyNetSucc/devops-blog)
 - **線上站點**：[https://mynetsucc.github.io/devops-blog/](https://mynetsucc.github.io/devops-blog/)
-- **簡介**：以 Obsidian + LLM Wiki + Quartz v4 建置的求職作品集與常青知識庫，搭配純 PowerShell 本地體檢腳本 `wiki-lint.ps1` 與 GitHub Actions 三站自動部署；架構與建置細節見 [[devops-blog-setup-and-git-walkthrough|從零建置 DevOps 部落格框架與 Git 上傳實戰紀錄]]。
+- **在做什麼**：用 Obsidian 寫稿、Quartz v4 轉成靜態網頁，加上自己測過的 PowerShell 檢查腳本 `wiki-lint.ps1` 防死鏈。建站過程和 Git 上傳步驟我都整理在 [[devops-blog-setup-and-git-walkthrough|從零建置 DevOps 部落格框架與 Git 上傳實戰紀錄]]。
 
-### 其他學習紀錄（僅放連結）
+### 其他練習倉庫
 - [study-blog（GitHub）](https://github.com/MyNetSucc/study-blog)｜[線上站點](https://mynetsucc.github.io/study-blog/)
 - [docker-study-blog（GitHub）](https://github.com/MyNetSucc/docker-study-blog)
 
@@ -67,24 +64,24 @@ aliases:
 ## 文章分類
 
 ### 監控與維運實戰
-- [[luanti-r5-monitoring-postmortem|Luanti 維運賽 R5 監控攻防實錄]] — 7 人 AWS 攻防演練中的 R5 監控建置、第一波問題（延遲約 8 分鐘、部分告警未綁 SNS）、補綁修正與第二波寄信驗證復盤。
+- [[luanti-r5-monitoring-postmortem|第一次守伺服器就被同學圍攻：我的監控攻防日記]] — 7 人 AWS 遊戲伺服器互攻實錄：我怎麼從零搭起監控、第一波為什麼慢了 8 分鐘又漏寄信，以及補救後第二波的實測結果。
 
-### AWS 與雲端架構
-- [[aws-classic-architecture-ten-chapters|AWS 經典架構十章實作]] — 雪梨區域主控台十章 47 動作實作紀錄（S3、VPC、EC2、RDS、ALB、CloudFront 等），完成後清理資源並只留預算告警。
+### AWS 雲端實作
+- [[aws-classic-architecture-ten-chapters|在 AWS 上從零蓋一座經典架構：十章實作紀錄]] — 在雪梨區域一步步跑完十章 47 個動作：開帳本、建倉庫、劃網路、架網站、設監控、靠日誌破案，最後清場歸零只留預算告警。
 
-### Git、CI/CD 與 DevOps 基礎
-- [[hands-on-devops-course-1-1-to-6-2|DevOps 手打實作全紀錄（1-1～6-2）：從 Git 版控、CI/CD 到小組 PR 與衝突解決]] — 完成 1-1 至 6-2（動作 01～104）的實作歷程、YAML 縮排排錯、敏感檔案資安觀念與小組解衝突紀錄。
-- [[devops-blog-setup-and-git-walkthrough|從零建置 DevOps 部落格框架與 Git 上傳實戰紀錄]] — Quartz v4 框架建置、Git 指令實戰、GitHub Pages 排錯上線與 `wiki-lint.ps1` TDD 驗證紀錄。
+### Git、CI/CD 與 DevOps 練習
+- [[hands-on-devops-course-1-1-to-6-2|DevOps 手打實作全紀錄（1-1～6-2）：從 Git 版控、CI/CD 到小組 PR 與衝突解決]] — 從 1-1 到 6-2 共 104 個動作的練習紀錄，包含 YAML 排錯、敏感檔案補救與小組解衝突。
+- [[devops-blog-setup-and-git-walkthrough|從零建置 DevOps 部落格框架與 Git 上傳實戰紀錄]] — 怎麼把這個部落格從零架起來、推上 GitHub，並解掉 GitHub Pages 部署權限問題。
 
-### 個人簡介與知識庫方法論
-- [[about-me|關於我：雲端與 DevOps 學習筆記]] — 個人雲端學習方向與透過 Branch + PR 流程安全更新網站的實作紀錄。
-- [[welcome-to-llm-wiki|開始使用 Obsidian + LLM Wiki + Quartz 部落格]] — 本網站的寫作、本地審查與自動發佈流程總覽。
-- [[llm-wiki|LLM Wiki 知識庫工作流]] — 常青概念頁：透過 Ingest / Publish / Query / Lint 維持知識網健康度。
+### 關於我與筆記方法
+- [[about-me|關於我：雲端與 DevOps 學習筆記]] — 我的學習方向，以及用 Branch + PR 安全更新網站的練習紀錄。
+- [[welcome-to-llm-wiki|開始使用 Obsidian + LLM Wiki + Quartz 部落格]] — 我平常怎麼寫文章、在本地檢查、再發佈上線。
+- [[llm-wiki|LLM Wiki 知識庫工作流]] — 怎麼靠收錄、發佈、查詢與體檢四個步驟，讓筆記越寫越有條理。
 
 ---
 
-## 探索方式
+## 逛站小提示
 
-- 使用左側 **檔案導覽（Explorer）** 或 **搜尋列** 快速瀏覽與檢索內容。
-- 使用右側 **關聯圖譜（Graph View）** 與 **反向連結（Backlinks）** 查看文章與概念之間的關聯。
-- 點擊文章上方的 **標籤（Tags）** 依技術主題篩選系列文章。
+- 左邊有 **檔案導覽** 跟 **搜尋列**，可以直接找你有興趣的主題。
+- 右邊有 **關聯圖譜（Graph View）** 跟 **反向連結（Backlinks）**，可以看到文章之間怎麼互相呼應。
+- 每篇文章上面的 **標籤（Tags）** 都可以點，會直接列出同一個主題的筆記。

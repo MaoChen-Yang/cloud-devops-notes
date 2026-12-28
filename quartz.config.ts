@@ -12,8 +12,8 @@ import * as Plugin from "./quartz/plugins"
  */
 const config: QuartzConfig = {
   configuration: {
-    pageTitle: "DevOps 學習歷程部落格",
-    pageTitleSuffix: " | DevOps LLM Wiki",
+    pageTitle: "MyNetSucc｜雲端與 DevOps 作品集",
+    pageTitleSuffix: " | DevOps Profile & Wiki",
     enableSPA: true,
     enablePopovers: true,
     analytics: null,

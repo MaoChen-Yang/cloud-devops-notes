@@ -78,4 +78,4 @@ ESXi 透過 **vSwitch（虛擬交換器）** 把實體網卡資源切分給上�
 
 - [[kubernetes-cluster-setup|Kubernetes 叢集建置紀錄：Vagrant 三節點環境]]
 - [[cisco-network-foundations|Cisco 網路基礎實作：IOS、VLAN 與路由]]
-- [[index|茂辰的雲端學習筆記]]
+- [[index|茂辰的雲端與 DevOps 實作筆記]]

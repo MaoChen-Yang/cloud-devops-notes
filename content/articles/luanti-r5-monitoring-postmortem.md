@@ -136,4 +136,4 @@ AWS 從外面只看得到虛擬機的 CPU 跟網路流量，**看不到作業系
 
 - [[aws-classic-architecture-ten-chapters|在 AWS 上從零蓋一座經典架構：十章實作紀錄]]
 - [[about-me|關於我：雲端與 DevOps 學習筆記]]
-- [[index|茂辰的雲端學習筆記]]
+- [[index|茂辰的雲端與 DevOps 實作筆記]]

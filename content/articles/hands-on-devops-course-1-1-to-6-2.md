@@ -1,6 +1,6 @@
 ---
 title: "DevOps 手打實作全紀錄（1-1～6-2）：從 Git 版控、CI/CD 到小組 PR 與衝突解決"
-description: "記錄 2026-12-16 親手在 C:\\study-blog 與 MyNetSucc/study-blog（及小組倉庫 team-blog-directory）完成 DevOps 課程 1-1 至 6-2（動作 01～104）的完整實作歷程、排錯心得與核心觀念。"
+description: "記錄 2026-12-16 親手在 C:\\study-blog 與 MaoChen-Yang/study-blog（及小組倉庫 team-blog-directory）完成 DevOps 課程 1-1 至 6-2（動作 01～104）的完整實作歷程、排錯心得與核心觀念。"
 date: 2026-12-16
 updated: 2026-12-16
 type: article
@@ -16,7 +16,7 @@ aliases:
   - "1-1到6-2手打紀錄"
 ---
 
-今天（2026-12-16）沿著課程指令講義，從零開始在獨立的本機資料夾 `C:\study-blog`（對應公開倉庫 [MyNetSucc/study-blog](https://github.com/MyNetSucc/study-blog)）與小組共用倉庫 [MyNetSucc/team-blog-directory](https://github.com/MyNetSucc/team-blog-directory)，親手打完 **1-1 到 6-2 全部 10 支影片、104 個動作**。
+今天（2026-12-16）沿著課程指令講義，從零開始在獨立的本機資料夾 `C:\study-blog`（對應公開倉庫 [MaoChen-Yang/study-blog](https://github.com/MaoChen-Yang/study-blog)）與小組共用倉庫 [MaoChen-Yang/team-blog-directory](https://github.com/MaoChen-Yang/team-blog-directory)，親手打完 **1-1 到 6-2 全部 10 支影片、104 個動作**。
 
 這篇文章整理整個手打過程的關鍵里程碑、踩到的真實錯誤與排錯方式，以及實際操作過後真正內化的 DevOps 核心觀念。
 
@@ -31,7 +31,7 @@ aliases:
    - 依序完成「新增讀後筆記（`74a58d6`）→ `git diff` 比對後修正標籤（`de36fdb`）→ 故意提交錯誤（`487be9a`）→ `git revert HEAD` 反向抵銷（`4e02a46`）」。
    - **學到的觀念**：撤回錯誤時不抹除歷史，而是新增一筆反向紀錄，讓團隊事後仍能完整追溯脈絡。
 3. **推送上 GitHub 與 `fetch`／`pull` 同步（2-1）**
-   - 建立公開倉庫 `MyNetSucc/study-blog`、綁定 `origin` 並推送 `main`（確認 `raw/` 與 `wiki/` 皆未上傳）。
+   - 建立公開倉庫 `MaoChen-Yang/study-blog`、綁定 `origin` 並推送 `main`（確認 `raw/` 與 `wiki/` 皆未上傳）。
    - 在 GitHub 網頁編輯文章後，回到本機先 `git fetch` 確認雲端進度，再用 `git pull` 拉回同步（`298a678`）。
 
 ---
@@ -40,7 +40,7 @@ aliases:
 
 - **3-1 自動部署上線**：
   - 建立 `.github/workflows/deploy.yml`，將分支設為 `main`，並依 Windows 跨平台實務改用 `node quartz/bootstrap-cli.mjs plugin install` 與 `node quartz/bootstrap-cli.mjs build` 避免 Linux 執行權限錯誤。
-  - 在 GitHub `Settings → Pages` 切換 Source 為 `GitHub Actions` 後推送 `6506d99 加上自動部屬`，觸發 Actions Run `#49736768199`（**Success，41s**，`build` 25s → `deploy` 9s），線上部落格 [https://mynetsucc.github.io/study-blog/](https://mynetsucc.github.io/study-blog/) 順利上線。
+  - 在 GitHub `Settings → Pages` 切換 Source 為 `GitHub Actions` 後推送 `6506d99 加上自動部屬`，觸發 Actions Run `#49736768199`（**Success，41s**，`build` 25s → `deploy` 9s），線上部落格 [https://maochen-yang.github.io/study-blog/](https://maochen-yang.github.io/study-blog/) 順利上線。
 - **3-2 故意寫壞文章驗證保護機制**：
   - 推送格式錯誤（標題缺結尾引號）的 `練習壞掉.md`（`8ab9bf9`），親眼看到 `build` 站亮紅叉（Run `#49739269280`）並**自動中止 `deploy`**，線上正式網站完全不受影響。
   - 透過 Actions Log 定位錯誤、補上引號重推恢復綠燈（`fa7a9f4`），最後以 `git rm` 乾淨移除練習檔（`8d219f1`）。
@@ -65,7 +65,7 @@ aliases:
 
 1. 從 `main` 開出獨立分支 `update-about`，新增 `content/關於我.md` 並提交（`4bd526e`）。
 2. 切回 `main` 驗證工作區沒有 `關於我.md`（確認分支隔離生效），再推送 `update-about` 至遠端。
-3. 於 GitHub 建立 [PR #1（`新增:關於我`）](https://github.com/MyNetSucc/study-blog/pull/1)，檢視變更後合併進 `main`（`25f53c5`）並刪除遠端分支。
+3. 於 GitHub 建立 [PR #1（`新增:關於我`）](https://github.com/MaoChen-Yang/study-blog/pull/1)，檢視變更後合併進 `main`（`25f53c5`）並刪除遠端分支。
 4. 合併後自動觸發 Actions Run `#49745458901`（**Success，45s**，`build → test → deploy` 三站全綠），線上部落格左側目錄立刻出現「關於我」；回到本機 `git pull`、`git branch -d` 與 `git fetch --prune` 完成收尾。
 
 ---
@@ -85,15 +85,15 @@ aliases:
 
 ## 六、6-1 ～ 6-2：小組共用倉庫協作、PR 審查與手動解決合併衝突（動作 78～104）
 
-從單人部落格進階到團隊協作，於小組共用倉庫 [MyNetSucc/team-blog-directory](https://github.com/MyNetSucc/team-blog-directory)（本機 `C:\team-blog-directory`）完整演練：
+從單人部落格進階到團隊協作，於小組共用倉庫 [MaoChen-Yang/team-blog-directory](https://github.com/MaoChen-Yang/team-blog-directory)（本機 `C:\team-blog-directory`）完整演練：
 
 1. **各自開分支、不直接改 `main`（6-1）**：
-   - Clone 共用倉庫後開分支 `add-Eric`，在 `名錄.md` 新增自己的資料並提交 `61a3381 加入名錄:Eric`，推送發起 [PR #1](https://github.com/MyNetSucc/team-blog-directory/pull/1)。
+   - Clone 共用倉庫後開分支 `add-Eric`，在 `名錄.md` 新增自己的資料並提交 `61a3381 加入名錄:Eric`，推送發起 [PR #1](https://github.com/MaoChen-Yang/team-blog-directory/pull/1)。
 2. **依 Review 意見在同分支補推更新 PR（6-2 前段）**：
    - 收到 Review 評論後，不需關閉重開 PR，直接在原本的 `add-Eric` 分支提交 `87bab32 主題寫具體` 並 `git push`，PR #1 自動更新後完成合併（`094153e`）。
 3. **遭遇合併衝突（Merge Conflict）與手動保留兩行（6-2 後段）**：
    - 演練兩人改到同一檔案相同位置引發的合併衝突，拉取最新主線合併進分支後，手動整理衝突標記（移除 `<<<<<<<`、`=======`、`>>>>>>>`），**完整保留「Eric」與「組員A」兩行資料**並提交 `8fada97 解決衝突:兩行都留`。
-   - 透過 [PR #2](https://github.com/MyNetSucc/team-blog-directory/pull/2) 合併至 `main`（`80c5d73`），回到本機 `git pull` 同步並清理本地與遠端 `add-Eric` 分支，最終 `名錄.md` 完整保留兩位組員資料。
+   - 透過 [PR #2](https://github.com/MaoChen-Yang/team-blog-directory/pull/2) 合併至 `main`（`80c5d73`），回到本機 `git pull` 同步並清理本地與遠端 `add-Eric` 分支，最終 `名錄.md` 完整保留兩位組員資料。
 
 ---
 

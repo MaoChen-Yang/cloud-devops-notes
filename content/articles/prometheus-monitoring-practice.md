@@ -15,7 +15,7 @@ aliases:
   - "Prometheus 監控實作"
 ---
 
-網站容器顯示 `Up`，不代表訪客真的看得到頁面，更看不出當下有多少流量湧進來。這份筆記記錄透過 GitHub Codespaces（練習倉庫 [MyNetSucc/cxcxc-monitoring-lab](https://github.com/MyNetSucc/cxcxc-monitoring-lab)）搭配 Docker Compose，從零把 **Nginx → Exporter → Prometheus → 告警規則** 整條監控鏈路串起來的 29 個實作步驟，以及操作時遇到的插曲與如實收尾狀況。
+網站容器顯示 `Up`，不代表訪客真的看得到頁面，更看不出當下有多少流量湧進來。這份筆記記錄透過 GitHub Codespaces（練習倉庫 [MaoChen-Yang/cxcxc-monitoring-lab](https://github.com/MaoChen-Yang/cxcxc-monitoring-lab)）搭配 Docker Compose，從零把 **Nginx → Exporter → Prometheus → 告警規則** 整條監控鏈路串起來的 29 個實作步驟，以及操作時遇到的插曲與如實收尾狀況。
 
 > **截圖說明**：文章內的截圖位置保留為 placeholder，後續補上遮蔽網址與環境資訊後的實測畫面。
 
@@ -188,4 +188,4 @@ while true; do curl -s -o /dev/null localhost:8080; done
 
 - [[docker-container-practice|Docker 容器實作：從映像檔到 Compose]]
 - [[luanti-r5-monitoring-postmortem|第一次守伺服器就被同學圍攻：我的監控攻防日記]]
-- [[index|茂辰的雲端學習筆記]]
+- [[index|茂辰的雲端與 DevOps 實作筆記]]

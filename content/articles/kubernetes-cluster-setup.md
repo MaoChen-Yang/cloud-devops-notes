@@ -124,4 +124,4 @@ Kubernetes 叢集分成 **Control Plane（控制平面，負責決策與記錄�
 
 - [[kubernetes-wordpress-deployment|Kubernetes 資源物件實作：WordPress 與 MariaDB 部署]]
 - [[docker-container-practice|Docker 容器實作：從映像檔到 Compose]]
-- [[index|茂辰的雲端學習筆記]]
+- [[index|茂辰的雲端與 DevOps 實作筆記]]

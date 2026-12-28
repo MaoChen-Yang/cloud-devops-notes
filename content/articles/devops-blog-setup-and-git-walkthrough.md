@@ -289,7 +289,7 @@ wiki-log.md
 
 ### 步驟 2-3：`git commit` 建立本機版本存檔（初始提交 + `baseUrl` 更新）
 
-- **步驟目的**：將暫存區內容正式拍成第一個版本快照（`05ff81c`）；待 GitHub Repo 名稱確定為 `MyNetSucc/devops-blog` 後，更新 `quartz.config.ts` 的 `baseUrl` 並建立第二筆提交（`82e800e`）。
+- **步驟目的**：將暫存區內容正式拍成第一個版本快照（`05ff81c`）；待 GitHub Repo 名稱確定為 `MaoChen-Yang/cloud-devops-notes` 後，更新 `quartz.config.ts` 的 `baseUrl` 並建立第二筆提交（`82e800e`）。
 - **實際執行的指令**：
 
 ```powershell
@@ -299,7 +299,7 @@ git config --local user.email "blog-author@users.noreply.github.com"
 git commit -m "feat: 初始化 DevOps 學習歷程部落格框架"
 git rev-parse HEAD
 
-# 第二次提交：將 quartz.config.ts 的 baseUrl 改為 MyNetSucc.github.io/devops-blog 後提交
+# 第二次提交：將 quartz.config.ts 的 baseUrl 改為 maochen-yang.github.io/cloud-devops-notes 後提交
 git add quartz.config.ts
 git commit -m "chore: 設定 GitHub Pages baseUrl"
 git rev-parse HEAD
@@ -324,11 +324,11 @@ git rev-parse HEAD
 
 ### 步驟 2-4：`git remote add` 綁定遠端 GitHub 倉庫
 
-- **步驟目的**：把本機 `Downloads\DevOps` 倉庫與 GitHub 上新建的公開倉庫 `https://github.com/MyNetSucc/devops-blog.git` 連結起來，並取名為預設遠端代號 `origin`。
+- **步驟目的**：把本機 `Downloads\DevOps` 倉庫與 GitHub 上新建的公開倉庫 `https://github.com/MaoChen-Yang/cloud-devops-notes.git` 連結起來，並取名為預設遠端代號 `origin`。
 - **實際執行的指令**：
 
 ```powershell
-git remote add origin https://github.com/MyNetSucc/devops-blog.git
+git remote add origin https://github.com/MaoChen-Yang/cloud-devops-notes.git
 git remote -v
 ```
 
@@ -336,8 +336,8 @@ git remote -v
   *(註：此步驟於非互動終端執行，故貼上實際執行輸出原文。)*
 
 ```text
-origin	https://github.com/MyNetSucc/devops-blog.git (fetch)
-origin	https://github.com/MyNetSucc/devops-blog.git (push)
+origin	https://github.com/MaoChen-Yang/cloud-devops-notes.git (fetch)
+origin	https://github.com/MaoChen-Yang/cloud-devops-notes.git (push)
 ```
 
 - **白話解釋這一步在做什麼**：就像在手機通訊錄裡把「GitHub 雲端倉庫的長網址」存成聯絡人 `origin`，以後只要喊 `origin`，Git 就知道要把檔案寄到哪裡。
@@ -349,7 +349,7 @@ origin	https://github.com/MyNetSucc/devops-blog.git (push)
 - **步驟目的**：將本機 `main` 分支的兩筆提交（`05ff81c`、`82e800e`）推送到遠端 `origin`，並用 `-u` 記住上下游追蹤關係。
 - **實際執行的過程與指令**：
   1. 首次準備推送前先檢查本機憑證（`git credential fill` 關閉互動提示），因本機尚未登入 GitHub 且未安裝 `gh` 與 SSH 金鑰，因此停下回報、不改用其他帳號。
-  2. 待作者建立 `MyNetSucc/devops-blog` 並於本機登入 GitHub 後，執行正式推送與狀態驗證：
+  2. 待作者建立 `MaoChen-Yang/cloud-devops-notes` 並於本機登入 GitHub 後，執行正式推送與狀態驗證：
 
 ```powershell
 git push -u origin main
@@ -360,7 +360,7 @@ git status -sb; git log -2 --oneline
   *(註：此步驟於非互動終端執行，故貼上實際執行輸出原文；推送成功後的雲端結果見步驟 2-6 截圖。)*
 
 ```text
-To https://github.com/MyNetSucc/devops-blog.git
+To https://github.com/MaoChen-Yang/cloud-devops-notes.git
  * [new branch]      main -> main
 branch 'main' set up to track 'origin/main'.
 
@@ -377,8 +377,8 @@ branch 'main' set up to track 'origin/main'.
 
 - **步驟目的**：實際打開 GitHub 網頁確認 2 筆 Commit 都已完整上雲端、檔案目錄結構無誤，並檢查自動部署 Workflow 的觸發狀態。
 - **實際檢查的頁面**：
-  - 提交紀錄：`https://github.com/MyNetSucc/devops-blog/commits/main`
-  - 自動部署：`https://github.com/MyNetSucc/devops-blog/actions`
+  - 提交紀錄：`https://github.com/MaoChen-Yang/cloud-devops-notes/commits/main`
+  - 自動部署：`https://github.com/MaoChen-Yang/cloud-devops-notes/actions`
 - **實際 GitHub 網頁截圖**：
 
 ![[github-commits-main.png|GitHub main 分支 Commits 提交紀錄截圖，列出初始框架與 baseUrl 更新]]
@@ -387,7 +387,7 @@ branch 'main' set up to track 'origin/main'.
 
 - **白話解釋這一步在做什麼**：從截圖可以清楚看到：
   1. `05ff81c` 與 `82e800e` 兩筆提交都已順利出現在 GitHub 的 `main` 分支上。
-  2. GitHub Actions 的 `Deploy Quartz site to GitHub Pages #1` 在推送後馬上自動啟動執行；畫面上的紅色叉號（`1 / 2`）代表編譯與部署兩個工作裡有一個失敗，原因是 **Repo 的 Settings → Pages → Source 尚未切換為 `GitHub Actions`**（所以首次造訪 `https://MyNetSucc.github.io/devops-blog/` 仍是 404）。只要在 GitHub 設定開啟 GitHub Actions 作為 Pages 來源並重跑 workflow，部落格就會正式上線！
+  2. GitHub Actions 的 `Deploy Quartz site to GitHub Pages #1` 在推送後馬上自動啟動執行；畫面上的紅色叉號（`1 / 2`）代表編譯與部署兩個工作裡有一個失敗，原因是 **Repo 的 Settings → Pages → Source 尚未切換為 `GitHub Actions`**（所以首次造訪 `https://maochen-yang.github.io/cloud-devops-notes/` 仍是 404）。只要在 GitHub 設定開啟 GitHub Actions 作為 Pages 來源並重跑 workflow，部落格就會正式上線！
 
 ---
 
@@ -395,9 +395,9 @@ branch 'main' set up to track 'origin/main'.
 
 ### 步驟 3-1：啟用 GitHub Pages、排查 Linux 建置權限並驗證部落格上線
 
-- **步驟目的**：以已登入的 `MyNetSucc` 帳號透過 GitHub REST API 將 Pages 的 `build_type` 設為 `workflow`（GitHub Actions），排查首次建置失敗原因並確認公開部落格與文章頁均回傳 HTTP 200。
+- **步驟目的**：以已登入的 `MaoChen-Yang` 帳號透過 GitHub REST API 將 Pages 的 `build_type` 設為 `workflow`（GitHub Actions），排查首次建置失敗原因並確認公開部落格與文章頁均回傳 HTTP 200。
 - **實際執行的操作與指令**：
-  1. 呼叫 `PUT /repos/MyNetSucc/devops-blog/pages` 傳入 `{"build_type":"workflow"}`，並觸發 `deploy.yml`（Run #3）。
+  1. 呼叫 `PUT /repos/MaoChen-Yang/cloud-devops-notes/pages` 傳入 `{"build_type":"workflow"}`，並觸發 `deploy.yml`（Run #3）。
   2. 讀取 Run #3（Job `151523860164`）日誌發現失敗原因為 Windows 提交的 `quartz/bootstrap-cli.mjs` 在 Linux runner 缺少 `+x` 執行權限，導致 `npx quartz build` 報錯 `sh: 1: quartz: Permission denied`（exit code 127）。
   3. 修改 `.github/workflows/deploy.yml` 改為 `node --no-deprecation ./quartz/bootstrap-cli.mjs build` 後提交推送（Commit `58b4c58`），觸發 Run #4 並在部署完成後驗證線上網址：
 
@@ -411,15 +411,15 @@ git push origin main
 
 ```text
 PAGES_UPDATED=True
-PAGES_GET build_type=workflow html_url=https://mynetsucc.github.io/devops-blog/
+PAGES_GET build_type=workflow html_url=https://maochen-yang.github.io/cloud-devops-notes/
 
 LATEST_RUN #4 id=49252409906 sha=58b4c58 status=completed conclusion=success
   JOB name=build status=completed conclusion=success
   JOB name=deploy status=completed conclusion=success
 
-URL=https://MyNetSucc.github.io/devops-blog/ | HTTP=200 | LEN=32602 | TITLE=DevOps 學習歷程與知識庫 | DevOps LLM Wiki
-URL=https://MyNetSucc.github.io/devops-blog/articles/devops-blog-setup-and-git-walkthrough | HTTP=200 | LEN=92446
-URL=https://MyNetSucc.github.io/devops-blog/assets/github-repo-home.png | HTTP=200 | LEN=144551
+URL=https://maochen-yang.github.io/cloud-devops-notes/ | HTTP=200 | LEN=32602 | TITLE=DevOps 學習歷程與知識庫 | DevOps LLM Wiki
+URL=https://maochen-yang.github.io/cloud-devops-notes/articles/devops-blog-setup-and-git-walkthrough | HTTP=200 | LEN=92446
+URL=https://maochen-yang.github.io/cloud-devops-notes/assets/github-repo-home.png | HTTP=200 | LEN=144551
 ```
 
 ![[github-actions-green.png|GitHub Actions 部署成功截圖，顯示修正權限後轉為綠燈通過]]

@@ -1,6 +1,6 @@
 ---
-title: "茂辰的雲端學習筆記"
-description: "記錄我從零開始摸索 AWS、系統監控、容器與 CI/CD 自動化部署的實作筆記與踩坑心得。"
+title: "茂辰的雲端與 DevOps 實作筆記"
+description: "記錄 AWS、容器、Kubernetes、監控、CI/CD 與網路資安的動手實作與排錯過程。"
 date: 2026-12-14
 updated: 2026-12-28
 type: moc
@@ -12,7 +12,7 @@ tags:
   - tools/quartz
 draft: false
 aliases:
-  - "茂辰的雲端學習筆記"
+  - "茂辰的雲端與 DevOps 實作筆記"
   - "首頁總目錄"
   - "部落格首頁"
 ---
@@ -22,7 +22,7 @@ aliases:
 比起把筆記塞在電腦裡放著長灰塵，我更喜歡把每次動手做完的步驟、踩過的坑、跟同學一起演練的復盤寫下來。寫給未來的自己看，也順便分享給一樣在學雲端的朋友。
 
 - **寫作與發佈方式**：我平常在自己的電腦上用 Obsidian 寫筆記，再用一套文章互相串連的知識庫規則（LLM Wiki）整理重點。確認沒問題後推上 GitHub，就會透過自動化流程（GitHub Actions）把文章轉成網頁、自動上線到 GitHub Pages。
-- **GitHub**：[MyNetSucc](https://github.com/MyNetSucc)
+- **GitHub**：[MaoChen-Yang](https://github.com/MaoChen-Yang)
 - **想多認識我一點**：可以先看 [[about-me|關於我：雲端與 DevOps 學習筆記]]
 
 ---
@@ -45,22 +45,22 @@ aliases:
 ## 最近做過的小專案與實戰
 
 ### 1. 土石流即時監測系統（`debris-flow-monitoring`）
-- **原始碼**：[MyNetSucc/debris-flow-monitoring](https://github.com/MyNetSucc/debris-flow-monitoring)
-- **線上展示**：[點這裡看 Demo](https://mynetsucc.github.io/debris-flow-monitoring/)
+- **原始碼**：[MaoChen-Yang/debris-flow-monitoring](https://github.com/MaoChen-Yang/debris-flow-monitoring)
+- **線上展示**：[點這裡看 Demo](https://maochen-yang.github.io/debris-flow-monitoring/)
 - **在做什麼**：我把監視器抓圖、AI 影像分割判釋（YOLO11-seg）、網頁監控台（FastAPI）用 Docker Compose 串起來，再接上 Prometheus 做監控告警。公開展示頁用的是虛構站點與合成影像，方便直接點開看流程。
 
 ### 2. 遊戲伺服器維運攻防：我負責監控那一段
 - **完整日記**：[[luanti-r5-monitoring-postmortem|第一次守伺服器就被同學圍攻：我的監控攻防日記]]
 - **在做什麼**：我們 7 個人（用 `R1`～`R7` 分工）在 AWS 上架了一台 Luanti 遊戲伺服器互相攻防，我擔任 **R5（監控）**。從零搭起 5 格戰情儀表板、在線人數自訂指標、遊戲日誌收集跟告警寄信，還在第一波吃虧後緊急補綁通知，讓第二波攻擊時所有告警都在 1～3 分鐘內順利響起來。
 
-### 3. 就是你現在看到的這個網站（`devops-blog`）
-- **原始碼**：[MyNetSucc/devops-blog](https://github.com/MyNetSucc/devops-blog)
-- **線上站點**：[https://mynetsucc.github.io/devops-blog/](https://mynetsucc.github.io/devops-blog/)
+### 3. 就是你現在看到的這個網站（`cloud-devops-notes`）
+- **原始碼**：[MaoChen-Yang/cloud-devops-notes](https://github.com/MaoChen-Yang/cloud-devops-notes)
+- **線上站點**：[https://maochen-yang.github.io/cloud-devops-notes/](https://maochen-yang.github.io/cloud-devops-notes/)
 - **在做什麼**：用 Obsidian 寫稿、Quartz v4 轉成靜態網頁，加上自己測過的 PowerShell 檢查腳本 `wiki-lint.ps1` 防死鏈。建站過程和 Git 上傳步驟我都整理在 [[devops-blog-setup-and-git-walkthrough|從零建置 DevOps 部落格框架與 Git 上傳實戰紀錄]]。
 
 ### 其他練習倉庫
-- [study-blog（GitHub）](https://github.com/MyNetSucc/study-blog)｜[線上站點](https://mynetsucc.github.io/study-blog/)
-- [docker-study-blog（GitHub）](https://github.com/MyNetSucc/docker-study-blog)
+- [study-blog（GitHub）](https://github.com/MaoChen-Yang/study-blog)｜[線上站點](https://maochen-yang.github.io/study-blog/)
+- [docker-study-blog（GitHub）](https://github.com/MaoChen-Yang/docker-study-blog)
 
 ---
 

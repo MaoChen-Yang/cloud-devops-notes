@@ -36,7 +36,7 @@ aliases:
 - **Git 協作與自動化部署（CI/CD）**：從最基本的分支、開 PR、解衝突，到自己寫 GitHub Actions 的 `build → test → deploy` 三站流程，讓程式碼一推上去就能自動檢查並發佈到 GitHub Pages。中間也解過 YAML 縮排錯誤跟 Linux 執行權限的小坑，細節都記在 [[hands-on-devops-course-1-1-to-6-2|DevOps 手打實作全紀錄]]。
 - **容器與編排實作（Docker / Compose）**：完整走過映像檔拉取、容器生命週期、`logs`／`exec` 除錯、Volume 掛載保存資料、`.dockerignore` 與多階段建置（將映像檔由 `1.53GB` 瘦身至 `105MB`）、Compose 多服務內網 DNS 溝通，以及用 GitHub Actions 自動推送映像檔到 Docker Hub，完整路徑見 [[docker-container-practice|Docker 容器實作：從映像檔到 Compose]]；土石流監測小專題同樣採用 Docker Compose 整合服務與 Prometheus 監控。
 - **Kubernetes 叢集與資源物件**：透過 Vagrant 與 VirtualBox 建置三節點 Rocky Linux 9 叢集（K8s `v1.24.0` + Calico CNI + `containerd`），釐清 Control Plane／Worker 分工與 CRI／CNI 機制，並實作以 NFS 跨節點共享儲存、ConfigMap、Secret、Deployment 與 NodePort Service 部署 WordPress + MariaDB 與 YAML 災難還原，整理在 [[kubernetes-cluster-setup|Kubernetes 叢集建置紀錄：Vagrant 三節點環境]] 與 [[kubernetes-wordpress-deployment|Kubernetes 資源物件實作：WordPress 與 MariaDB 部署]]。
-- **基礎資安習慣**：練過不小心把敏感檔案推上 Git 時該怎麼補救（先作廢憑證，再移除追蹤並補上 `.gitignore`），平常建雲端資源也養成最小權限、不亂開 SSH 門、做完就清場的習慣。
+- **基礎資安與網路實作（Cisco IOS / VLAN / NAT / ACL / VPN）**：練過不小心把敏感檔案推上 Git 時的補救流程（作廢憑證、移除追蹤與補上 `.gitignore`），平常建雲端資源也維持最小權限與做完清場；網路層則走過 Cisco IOS 操作、L2 Switch 埠安全、VLAN 與 802.1Q Trunk、單臂路由、靜態與 OSPFv2 路由，以及 Dynamic NAT／PAT／Static NAT、Extended ACL、VTY SSH 強化與 Site-to-Site IPSec VPN（含 NAT 豁免共存），整理在 [[cisco-network-foundations|Cisco 網路基礎實作：IOS、VLAN 與路由]] 與 [[cisco-nat-acl-ipsec-vpn-lab|Cisco Lab 實作：NAT、ACL 與 IPSec VPN]]。
 
 ---
 
@@ -74,6 +74,10 @@ aliases:
 ### Kubernetes 叢集與部署
 - [[kubernetes-cluster-setup|Kubernetes 叢集建置紀錄：Vagrant 三節點環境]] — Vagrant／VirtualBox 三節點 Rocky Linux 9（K8s `v1.24.0`）叢集建置、Control Plane 與 Worker 分工、containerd／CRI／CNI 機制，以及網路與套件來源排除紀錄。
 - [[kubernetes-wordpress-deployment|Kubernetes 資源物件實作：WordPress 與 MariaDB 部署]] — 以 NFS 跨節點共享儲存、ConfigMap、Secret、Deployment 與 NodePort Service 串接前後端應用，含對外驗證與 YAML 災難還原實測。
+
+### 網路與資安實作
+- [[cisco-network-foundations|Cisco 網路基礎實作：IOS、VLAN 與路由]] — Cisco IOS 模式與管理、L2 Switch 與埠安全、VLAN 分段、802.1Q Trunk、單臂路由 Inter-VLAN Routing，以及靜態路由與 OSPFv2 驗證紀錄。
+- [[cisco-nat-acl-ipsec-vpn-lab|Cisco Lab 實作：NAT、ACL 與 IPSec VPN]] — Dynamic NAT、PAT、Static NAT、Extended ACL、VTY SSH 強化與 Site-to-Site IPSec VPN（含 NAT 豁免）的用途、設定順序與驗證方法。
 
 ### 容器、Git 與 CI/CD 練習
 - [[docker-container-practice|Docker 容器實作：從映像檔到 Compose]] — 整合 50 個容器動作與 CI/CD 交付：從映像檔拉取、Volume 資料保存、多階段建置瘦身到 Compose 多服務內網與自動推上 Docker Hub。

@@ -73,6 +73,8 @@ aliases:
 - `devops/kubernetes` — Kubernetes 叢集建置、核心元件、網路與資源物件部署
 - `devops/monitoring` — 系統觀測性、告警通知與事故應變
 - `devops/prometheus` — Prometheus 指標抓取、PromQL 查詢與告警規則
+- `network/cisco` — Cisco IOS、交換器、VLAN、路由、NAT 與 VPN 實作
+- `security/network` — 網路安全存取控制（ACL、Port Security、SSH 與 IPSec 加密）
 - `tools/obsidian` — Obsidian 編輯器、圖譜、雙向連結與外掛技巧
 - `tools/quartz` — Quartz v4 靜態網站框架設定與客製化
 - `notes/workflow` — 個人寫作、審查與學習歷程方法論

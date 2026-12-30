@@ -27,3 +27,7 @@
 - **[PUBLISH]** 新增 `content/articles/linux-server-vmware-practice.md`（Linux Server 與 VMware 虛擬化實作）、`content/articles/mysql-database-sql-practice.md`（MySQL 資料庫設計與 SQL 實作）與 `content/articles/kali-wireshark-security-practice.md`（Kali Linux 與 Wireshark 封包分析），所有範例與資料表皆改為通用設計且不含攻擊步驟或實際目標資訊，同步更新 `content/index.md` 並於 `WIKI_SCHEMA.md` 補登 `linux/server`、`virtualization/vmware`、`database/mysql`、`security/analysis` 標籤。
 - **[PUBLISH]** 新增 `content/articles/trivy-prelaunch-security-scan.md`（Trivy 上線前資安檢查：映像檔、專案與 Dockerfile 三層掃描），整理 `trivy image`（66→0）、`trivy fs`（移除 `.env` 並更新 `.gitignore`）、`trivy config`（補 `HEALTHCHECK` 與 `.trivyignore` 紀錄 `DS-0002`）及三份報告交付流程，並註記 SBOM 屬後續未完成單元，同步更新 `content/index.md`。
 - **[LINT]** 更新站點名稱為「茂辰的雲端與 DevOps 實作筆記」，將 `quartz.config.ts`、`quartz.layout.ts`、`README.md`、`content/index.md` 與各文章中的 GitHub／Pages 連結同步更新為 `MaoChen-Yang`、`maochen-yang.github.io` 與 `cloud-devops-notes`。
+
+## 2026-12-30
+
+- **[PUBLISH]** 更新 `content/articles/luanti-r5-monitoring-postmortem.md` 補充雙機聯測 `G4-A01` 結果（20/20 驗簽、13/13 握手、7 筆 CLI 逾時待改善）；新增 `content/articles/aws-vpc-explained-with-practice.md`（AWS VPC 白話解析與實戰整理）與純前端互動小遊戲 `content/assets/vpc-packet-game.html`，並同步更新 `content/index.md`。

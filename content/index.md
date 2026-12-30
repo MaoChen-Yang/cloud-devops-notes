@@ -2,7 +2,7 @@
 title: "茂辰的雲端與 DevOps 實作筆記"
 description: "記錄 AWS、容器、Kubernetes、監控、CI/CD 與網路資安的動手實作與排錯過程。"
 date: 2026-12-14
-updated: 2026-12-28
+updated: 2026-12-30
 type: moc
 tags:
   - ai/llm-wiki
@@ -49,11 +49,16 @@ aliases:
 - **線上展示**：[點這裡看 Demo](https://maochen-yang.github.io/debris-flow-monitoring/)
 - **在做什麼**：我把監視器抓圖、AI 影像分割判釋（YOLO11-seg）、網頁監控台（FastAPI）用 Docker Compose 串起來，再接上 Prometheus 做監控告警。公開展示頁用的是虛構站點與合成影像，方便直接點開看流程。
 
-### 2. 遊戲伺服器維運攻防：我負責監控那一段
+### 2. 遊戲伺服器維運攻防：負責監控與雙機聯測
 - **完整日記**：[[luanti-r5-monitoring-postmortem|第一次守伺服器就被同學圍攻：我的監控攻防日記]]
-- **在做什麼**：我們 7 個人（用 `R1`～`R7` 分工）在 AWS 上架了一台 Luanti 遊戲伺服器互相攻防，我擔任 **R5（監控）**。從零搭起 5 格戰情儀表板、在線人數自訂指標、遊戲日誌收集跟告警寄信，還在第一波吃虧後緊急補綁通知，讓第二波攻擊時所有告警都在 1～3 分鐘內順利響起來。
+- **在做什麼**：7 個人（用 `R1`～`R7` 分工）在 AWS 上架了一台 Luanti 遊戲伺服器互相攻防，擔任 **R5（監控）**。從零搭起 5 格戰情儀表板、在線人數自訂指標、遊戲日誌收集跟告警寄信，在第一波吃虧後緊急補綁通知，讓第二波攻擊時所有告警都在 1～3 分鐘內響起來；後續雙機聯測（`G4-A01`）完成 `20/20` 驗簽與 `13/13` 握手，並整理出 `7` 筆 CLI 逾時待改善項目。
 
-### 3. 就是你現在看到的這個網站（`cloud-devops-notes`）
+### 3. VPC 封包闖關互動小遊戲（純前端）
+- **線上試玩**：[開啟 VPC 封包闖關小遊戲](./assets/vpc-packet-game.html)（手機與電腦皆可直接操作）
+- **搭配文章**：[[aws-vpc-explained-with-practice|看懂 AWS VPC：用社區門禁拆解子網路、路由表、IGW、NAT 與安全群組]]
+- **在做什麼**：把 VPC、子網路、路由表、IGW、NAT Gateway 與安全群組做成 5 關互動小遊戲，透過拖曳元件與選擇路由，讓封包從外網一路打通到私有子網路 EC2 再成功回傳，答錯提供白話提示、答對即時動畫通關計分。
+
+### 4. 就是你現在看到的這個網站（`cloud-devops-notes`）
 - **原始碼**：[MaoChen-Yang/cloud-devops-notes](https://github.com/MaoChen-Yang/cloud-devops-notes)
 - **線上站點**：[https://maochen-yang.github.io/cloud-devops-notes/](https://maochen-yang.github.io/cloud-devops-notes/)
 - **在做什麼**：用 Obsidian 寫稿、Quartz v4 轉成靜態網頁，加上自己測過的 PowerShell 檢查腳本 `wiki-lint.ps1` 防死鏈。建站過程和 Git 上傳步驟我都整理在 [[devops-blog-setup-and-git-walkthrough|從零建置 DevOps 部落格框架與 Git 上傳實戰紀錄]]。
@@ -71,6 +76,7 @@ aliases:
 - [[prometheus-monitoring-practice|Prometheus 監控實作：從指標收集到告警]] — 以 Nginx、Exporter 與 Prometheus 實作 5 秒抓取、PromQL 速率查詢、內建圖表與斷線／流量暴增告警的 29 個步驟紀錄。
 
 ### AWS 雲端實作
+- [[aws-vpc-explained-with-practice|看懂 AWS VPC：用社區門禁拆解子網路、路由表、IGW、NAT 與安全群組]] — 用白話與社區比喻拆解 VPC 六大核心元件，結合 AWS 十章與 Luanti 安全群組攻防實例，並內嵌互動式 VPC 封包闖關小遊戲。
 - [[aws-classic-architecture-ten-chapters|在 AWS 上從零蓋一座經典架構：十章實作紀錄]] — 在雪梨區域一步步跑完十章 47 個動作：開帳本、建倉庫、劃網路、架網站、設監控、靠日誌破案，最後清場歸零只留預算告警。
 
 ### Kubernetes 叢集與部署

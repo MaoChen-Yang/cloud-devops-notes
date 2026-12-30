@@ -1,0 +1,1051 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VPC 封包闖關小遊戲｜茂辰的雲端與 DevOps 實作筆記</title>
+  <style>
+    :root {
+      --bg: #0b1220;
+      --panel: #131c31;
+      --panel-soft: #1b2742;
+      --border: #2c3e66;
+      --text: #e8eefc;
+      --muted: #9fb0d1;
+      --accent: #38bdf8;
+      --accent-2: #818cf8;
+      --ok: #22c55e;
+      --warn: #f59e0b;
+      --err: #ef4444;
+      --pub-bg: rgba(56, 189, 248, 0.12);
+      --priv-bg: rgba(129, 140, 248, 0.14);
+      --radius: 14px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+      background: radial-gradient(circle at top right, #172554 0%, var(--bg) 55%);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.55;
+    }
+
+    .app {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 16px 14px 36px;
+    }
+
+    header.topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: rgba(19, 28, 49, 0.9);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      margin-bottom: 14px;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 1.15rem;
+      letter-spacing: 0.02em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .brand p {
+      margin: 2px 0 0;
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+
+    .hud {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .pill {
+      background: var(--panel-soft);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .pill span { color: var(--accent); }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+      border-radius: 10px;
+      font-weight: 600;
+      transition: transform 0.12s ease, background 0.15s ease, opacity 0.15s ease;
+    }
+
+    button:active { transform: scale(0.97); }
+
+    .btn-ghost {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 6px 12px;
+      font-size: 0.84rem;
+    }
+
+    .btn-ghost:hover { background: var(--panel-soft); }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #0ea5e9, #6366f1);
+      color: #fff;
+      padding: 10px 18px;
+      font-size: 0.94rem;
+      box-shadow: 0 4px 14px rgba(56, 189, 248, 0.25);
+    }
+
+    .btn-primary:hover { filter: brightness(1.08); }
+    .btn-primary:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .btn-secondary {
+      background: var(--panel-soft);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 10px 16px;
+      font-size: 0.9rem;
+    }
+
+    .card {
+      background: rgba(19, 28, 49, 0.92);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+
+    .stage-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .stage-badge {
+      display: inline-block;
+      background: rgba(56, 189, 248, 0.15);
+      color: var(--accent);
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+
+    .stage-title {
+      margin: 6px 0 4px;
+      font-size: 1.08rem;
+    }
+
+    .stage-desc {
+      margin: 0;
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    /* Visual Topology SVG */
+    .viz-wrap {
+      background: #09101e;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+      margin-bottom: 14px;
+      overflow-x: auto;
+    }
+
+    svg.topo {
+      width: 100%;
+      min-width: 560px;
+      height: auto;
+      display: block;
+    }
+
+    .node-box {
+      fill: #15213a;
+      stroke: #3b5384;
+      stroke-width: 1.8;
+      rx: 10;
+      transition: fill 0.25s, stroke 0.25s;
+    }
+
+    .node-box.active { stroke: var(--accent); fill: #182b4d; }
+    .node-box.ok { stroke: var(--ok); fill: rgba(34, 197, 94, 0.16); }
+    .node-box.err { stroke: var(--err); fill: rgba(239, 68, 68, 0.18); }
+
+    .node-label {
+      fill: #e8eefc;
+      font-size: 12px;
+      font-weight: 700;
+      text-anchor: middle;
+    }
+
+    .node-sub {
+      fill: #9fb0d1;
+      font-size: 10px;
+      text-anchor: middle;
+    }
+
+    .wire {
+      fill: none;
+      stroke: #3b5384;
+      stroke-width: 2.5;
+      stroke-dasharray: 5 4;
+    }
+
+    .wire.lit {
+      stroke: var(--ok);
+      stroke-dasharray: none;
+      stroke-width: 3;
+    }
+
+    .wire.blocked {
+      stroke: var(--err);
+      stroke-dasharray: 4 3;
+      stroke-width: 3;
+    }
+
+    /* Drag & Tap Puzzle Grid (Stage 1) */
+    .puzzle-hint {
+      font-size: 0.84rem;
+      color: var(--accent);
+      background: rgba(56, 189, 248, 0.08);
+      border: 1px dashed rgba(56, 189, 248, 0.35);
+      border-radius: 10px;
+      padding: 8px 12px;
+      margin-bottom: 12px;
+    }
+
+    .slots-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .slot {
+      background: #0e1628;
+      border: 2px dashed #3b5384;
+      border-radius: 12px;
+      padding: 10px;
+      min-height: 92px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: border-color 0.15s, background 0.15s;
+      cursor: pointer;
+    }
+
+    .slot.drag-over, .slot.tap-target {
+      border-color: var(--accent);
+      background: rgba(56, 189, 248, 0.1);
+    }
+
+    .slot.correct { border-style: solid; border-color: var(--ok); background: rgba(34, 197, 94, 0.1); }
+    .slot.wrong { border-style: solid; border-color: var(--err); background: rgba(239, 68, 68, 0.12); }
+
+    .slot-title {
+      font-size: 0.78rem;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .slot-clue {
+      font-size: 0.76rem;
+      color: #7c90b8;
+      margin: 2px 0 6px;
+    }
+
+    .slot-value {
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: var(--accent);
+      min-height: 22px;
+    }
+
+    .bank {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .chip {
+      background: var(--panel-soft);
+      border: 1.5px solid #456099;
+      color: var(--text);
+      padding: 8px 12px;
+      border-radius: 10px;
+      font-size: 0.86rem;
+      font-weight: 700;
+      cursor: grab;
+      user-select: none;
+      touch-action: manipulation;
+    }
+
+    .chip:hover { border-color: var(--accent); }
+    .chip.selected {
+      border-color: var(--accent);
+      background: rgba(56, 189, 248, 0.22);
+      box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.3);
+    }
+    .chip.used { opacity: 0.38; text-decoration: line-through; }
+
+    /* Choice Options (Stages 2-5) */
+    .options {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 9px;
+      margin-bottom: 12px;
+    }
+
+    .opt-btn {
+      text-align: left;
+      background: var(--panel-soft);
+      border: 1.5px solid var(--border);
+      color: var(--text);
+      padding: 12px 14px;
+      border-radius: 12px;
+      font-size: 0.92rem;
+      line-height: 1.45;
+    }
+
+    .opt-btn:hover { border-color: var(--accent); background: #213052; }
+    .opt-btn.selected { border-color: var(--accent); background: rgba(56, 189, 248, 0.18); }
+    .opt-btn.correct { border-color: var(--ok); background: rgba(34, 197, 94, 0.16); }
+    .opt-btn.wrong { border-color: var(--err); background: rgba(239, 68, 68, 0.16); }
+
+    .opt-code {
+      display: inline-block;
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+      background: rgba(11, 18, 32, 0.75);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      padding: 1px 6px;
+      border-radius: 6px;
+      font-size: 0.84rem;
+      color: #7dd3fc;
+      margin-right: 4px;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      margin-top: 8px;
+    }
+
+    .feedback {
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      font-size: 0.9rem;
+      display: none;
+    }
+
+    .feedback.show { display: block; }
+    .feedback.ok {
+      background: rgba(34, 197, 94, 0.13);
+      border: 1px solid rgba(34, 197, 94, 0.5);
+      color: #dcfce7;
+    }
+    .feedback.err {
+      background: rgba(239, 68, 68, 0.14);
+      border: 1px solid rgba(239, 68, 68, 0.5);
+      color: #fee2e2;
+    }
+
+    .summary {
+      text-align: center;
+      padding: 18px 12px;
+    }
+
+    .summary h2 { margin: 0 0 8px; font-size: 1.35rem; color: var(--ok); }
+    .summary .score-big { font-size: 2.3rem; font-weight: 800; color: var(--accent); margin: 8px 0; }
+    .summary p { color: var(--muted); max-width: 560px; margin: 0 auto 16px; }
+
+    .progress-bar {
+      height: 6px;
+      background: #17233b;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 14px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 20%;
+      background: linear-gradient(90deg, #38bdf8, #22c55e);
+      transition: width 0.3s ease;
+    }
+
+    @media (max-width: 600px) {
+      .app { padding: 10px 10px 28px; }
+      header.topbar { padding: 12px; }
+      .brand h1 { font-size: 1.02rem; }
+      .slots-grid { grid-template-columns: 1fr 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <h1>🛡️ VPC 封包闖關小遊戲</h1>
+        <p>把元件放對位置、選對路由，讓封包成功從外網進到私有子網路主機再回來</p>
+      </div>
+      <div class="hud">
+        <div class="pill">關卡：<span id="hud-stage">1 / 5</span></div>
+        <div class="pill">分數：<span id="hud-score">0</span></div>
+        <button class="btn-ghost" id="btn-reset" type="button">重新開始</button>
+      </div>
+    </header>
+
+    <div class="progress-bar"><div class="progress-fill" id="progress-fill"></div></div>
+
+    <!-- Interactive Architecture SVG -->
+    <div class="viz-wrap" aria-label="VPC 封包路徑視覺化架構圖">
+      <svg class="topo" viewBox="0 0 760 190" role="img">
+        <!-- VPC outer box -->
+        <rect x="135" y="10" width="615" height="170" rx="14" fill="rgba(30,41,59,0.45)" stroke="#334155" stroke-dasharray="6 4" stroke-width="1.6" />
+        <text x="150" y="29" fill="#94a3b8" font-size="11" font-weight="700">AWS VPC（10.0.0.0/16 獨立社區）</text>
+
+        <!-- Public Subnet Zone -->
+        <rect x="290" y="38" width="185" height="130" rx="10" fill="rgba(56,189,248,0.08)" stroke="rgba(56,189,248,0.45)" stroke-width="1.4" />
+        <text x="382" y="54" fill="#7dd3fc" font-size="10.5" font-weight="700" text-anchor="middle">公有子網路（前院）</text>
+
+        <!-- Private Subnet Zone -->
+        <rect x="520" y="38" width="215" height="130" rx="10" fill="rgba(129,140,248,0.1)" stroke="rgba(129,140,248,0.5)" stroke-width="1.4" />
+        <text x="627" y="54" fill="#a5b4fc" font-size="10.5" font-weight="700" text-anchor="middle">私有子網路（後院）</text>
+
+        <!-- Wires -->
+        <line id="wire-1" class="wire" x1="112" y1="104" x2="156" y2="104" />
+        <line id="wire-2" class="wire" x1="256" y1="104" x2="312" y2="104" />
+        <line id="wire-3" class="wire" x1="452" y1="104" x2="536" y2="104" />
+        <line id="wire-4" class="wire" x1="628" y1="104" x2="646" y2="104" />
+
+        <!-- Nodes -->
+        <g id="node-internet">
+          <rect class="node-box" x="10" y="72" width="102" height="64" />
+          <text class="node-label" x="61" y="99">🌐 外網訪客</text>
+          <text class="node-sub" x="61" y="116">Internet</text>
+        </g>
+
+        <g id="node-igw">
+          <rect class="node-box" x="156" y="72" width="100" height="64" />
+          <text class="node-label" x="206" y="99">🚪 IGW</text>
+          <text class="node-sub" x="206" y="116">社區正大門</text>
+        </g>
+
+        <g id="node-public">
+          <rect class="node-box" x="312" y="70" width="140" height="68" />
+          <text class="node-label" x="382" y="96">🧭 公有代理 / NAT</text>
+          <text class="node-sub" x="382" y="114">Public RT + NAT GW</text>
+        </g>
+
+        <g id="node-sg">
+          <rect class="node-box" x="536" y="72" width="92" height="64" />
+          <text class="node-label" x="582" y="99">🛡️ 安全群組</text>
+          <text class="node-sub" x="582" y="116">有狀態門禁</text>
+        </g>
+
+        <g id="node-ec2">
+          <rect class="node-box" x="646" y="72" width="78" height="64" />
+          <text class="node-label" x="685" y="99">💻 EC2</text>
+          <text class="node-sub" x="685" y="116">私有主機</text>
+        </g>
+
+        <!-- Animated Packet -->
+        <g id="packet" visibility="hidden">
+          <circle id="packet-dot" cx="61" cy="104" r="9" fill="#38bdf8" stroke="#ffffff" stroke-width="2" />
+          <text id="packet-tag" x="61" y="88" fill="#fef08a" font-size="10" font-weight="800" text-anchor="middle">PKT</text>
+        </g>
+      </svg>
+    </div>
+
+    <!-- Main Stage Container -->
+    <main class="card" id="stage-container"></main>
+  </div>
+
+  <script>
+    (function () {
+      const STAGE1_ITEMS = [
+        { id: "igw", label: "🚪 IGW（網際網路閘道）" },
+        { id: "pub", label: "🏡 公有子網路（Public Subnet）" },
+        { id: "nat", label: "📮 NAT Gateway（出口代辦櫃檯）" },
+        { id: "priv", label: "🔒 私有子網路（Private Subnet）" },
+        { id: "sg", label: "🛡️ 安全群組（Security Group）" },
+        { id: "ec2", label: "💻 EC2 應用主機" }
+      ];
+
+      const STAGE1_SLOTS = [
+        {
+          id: "slot-igw",
+          answer: "igw",
+          title: "1. 社區對外正大門",
+          clue: "掛在 VPC 邊界，負責雙向進出外網",
+          nodeId: "node-igw"
+        },
+        {
+          id: "slot-pub",
+          answer: "pub",
+          title: "2. 社區前院街區",
+          clue: "路由表指向 IGW，放對外入口元件",
+          nodeId: "node-public"
+        },
+        {
+          id: "slot-nat",
+          answer: "nat",
+          title: "3. 設在前院的代辦櫃檯",
+          clue: "讓後院主機主動連外，擋住外網主動敲門",
+          nodeId: "node-public"
+        },
+        {
+          id: "slot-priv",
+          answer: "priv",
+          title: "4. 社區後院街區",
+          clue: "不配公開 IP，保護內部服務與資料庫",
+          nodeId: "node-ec2"
+        },
+        {
+          id: "slot-sg",
+          answer: "sg",
+          title: "5. 主機門口的有狀態警衛",
+          clue: "白名單控管 Port，放進來的回程自動放行",
+          nodeId: "node-sg"
+        },
+        {
+          id: "slot-ec2",
+          answer: "ec2",
+          title: "6. 跑網站與服務的機器",
+          clue: "放在後院私有區，透過前院與警衛提供服務",
+          nodeId: "node-ec2"
+        }
+      ];
+
+      const STAGES = [
+        {
+          id: 1,
+          type: "drag",
+          badge: "第 1 關｜架構拼裝",
+          title: "把六個 AWS 網路元件放進正確的位置",
+          desc: "先認識每個元件住在哪裡。電腦可直接拖曳卡片到插槽；手機或平板請「先點一張元件卡片，再點目標插槽」。",
+          successMsg: "全部歸位！封包從外網經 IGW 進公有前院，再透過安全群組進入私有子網路的 EC2，架構骨架完成。",
+          failNode: "node-igw"
+        },
+        {
+          id: 2,
+          type: "choice",
+          badge: "第 2 關｜公有路由表",
+          title: "公有子網路要接外網訪客，預設路由該指去哪？",
+          desc: "外網封包剛踏進社區，要送進公有子網路的反向代理伺服器並把回應送回外網。請替「公有路由表（Public Route Table）」選出正確規則：",
+          options: [
+            {
+              key: "a",
+              code: "0.0.0.0/0 → local",
+              text: "全部留給社區內部自行消化",
+              ok: false,
+              failNode: "node-public",
+              hint: "提示：local 只處理社區內部網段（10.0.0.0/16），往外網（0.0.0.0/0）的封包會找不到出口！"
+            },
+            {
+              key: "b",
+              code: "0.0.0.0/0 → IGW",
+              text: "外網流量全部交給網際網路閘道（社區正大門）雙向進出",
+              ok: true
+            },
+            {
+              key: "c",
+              code: "0.0.0.0/0 → NAT Gateway",
+              text: "公有子網路也改成走 NAT Gateway 出去",
+              ok: false,
+              failNode: "node-public",
+              hint: "提示：NAT Gateway 本身就住在公有子網路裡，且只出不進；公有子網路必須直接指去 IGW 才能讓外網雙向進出。"
+            }
+          ],
+          successMsg: "答對了！公有子網路的定義正是「路由表把 0.0.0.0/0 指向 IGW」，訪客封包才能從大門進來、也能從大門回去。"
+        },
+        {
+          id: 3,
+          type: "choice",
+          badge: "第 3 關｜安全群組門禁",
+          title: "幫私有子網路的 EC2 設定安全群組（Security Group）",
+          desc: "公有子網路的反向代理（安全群組代號 sg-proxy）要把網頁請求轉給私有 EC2（TCP 80）。哪一組門禁規則最安全、且能讓回應順利傳回？",
+          options: [
+            {
+              key: "a",
+              code: "Inbound: 0.0.0.0/0 全開 All Traffic",
+              text: "為了怕連不上，把所有來源跟所有 Port 全部打開",
+              ok: false,
+              failNode: "node-sg",
+              hint: "提示：安全群組應遵循最小開放原則！全開 0.0.0.0/0 會讓未授權流量與掃描長驅直入。"
+            },
+            {
+              key: "b",
+              code: "Inbound: 來源 sg-proxy，僅開 TCP 80",
+              text: "只允許前院代理（sg-proxy）連入 TCP 80；回程因安全群組「有狀態」自動放行",
+              ok: true
+            },
+            {
+              key: "c",
+              code: "Inbound: 來源 sg-proxy，只開 SSH 22",
+              text: "只開 SSH 22 門，讓網頁流量順便走進去",
+              ok: false,
+              failNode: "node-sg",
+              hint: "提示：網頁服務走的是 TCP 80，只開 SSH 22 會讓網頁封包被門口警衛直接擋掉（連線逾時）。"
+            }
+          ],
+          successMsg: "漂亮！只開來源 sg-proxy 的 TCP 80 做到最小暴露；又因為安全群組「有狀態（Stateful）」，EC2 回傳給代理的封包會自動放行回到外網！"
+        },
+        {
+          id: 4,
+          type: "choice",
+          badge: "第 4 關｜私有子網路連外（NAT）",
+          title: "私有 EC2 沒有公開 IP，想主動連外網抓套件更新怎麼辦？",
+          desc: "現在私有子網路的 EC2 需要主動連外下載安全更新，但不能讓外網陌生人主動連進來。請替「私有路由表（Private Route Table）」選出正確設定：",
+          options: [
+            {
+              key: "a",
+              code: "0.0.0.0/0 → NAT Gateway",
+              text: "送往公有子網路的 NAT Gateway 轉址出去，再原路帶回更新檔",
+              ok: true
+            },
+            {
+              key: "b",
+              code: "0.0.0.0/0 → IGW",
+              text: "直接指去 IGW，幫私有 EC2 配公開 IP",
+              ok: false,
+              failNode: "node-ec2",
+              hint: "提示：直接指去 IGW 又配公開 IP，這塊就變成公有子網路了，私有主機將直接暴露在外網！"
+            },
+            {
+              key: "c",
+              code: "不設預設路由，只留 local",
+              text: "完全不指外網出口，等系統自己更新",
+              ok: false,
+              failNode: "node-ec2",
+              hint: "提示：只有 local 規則時，封包出不了 VPC，套件下載會全部卡死逾時。"
+            }
+          ],
+          successMsg: "完全正確！私有路由表指去公有子網路的 NAT Gateway，就能做到「只出不進」：內部主機能安心更新，外部掃描進不來。"
+        },
+        {
+          id: 5,
+          type: "choice",
+          badge: "第 5 關｜實戰封包排錯",
+          title: "突發狀況：外網出現 TIMED_OUT，但 EC2 日誌是 0 筆！",
+          desc: "綜合 AWS 十章第 9 章與 Luanti 攻防實戰：外部探測突然回報 ERR_CONNECTION_TIMED_OUT，進機看應用程式日誌近 5 分鐘完全是 0 筆請求。最可能卡在哪一關？",
+          options: [
+            {
+              key: "a",
+              code: "應用程式寫錯字回傳 HTTP 500",
+              text: "網站程式崩潰，所以外網超時",
+              ok: false,
+              failNode: "node-ec2",
+              hint: "提示：如果是程式崩潰回 500，請求已經進到伺服器，日誌通常會有錯誤紀錄，不會是 0 筆且完全無回應。"
+            },
+            {
+              key: "b",
+              code: "安全群組入站規則被清空或誤刪",
+              text: "封包被主機門口的 Security Group 靜默丟棄，根本沒碰到應用程式；查 CloudTrail 確認並補回規則",
+              ok: true
+            },
+            {
+              key: "c",
+              code: "EC2 根目錄硬碟空間剩 88%",
+              text: "硬碟快滿了導致封包進不來",
+              ok: false,
+              failNode: "node-ec2",
+              hint: "提示：剩餘 88% 空間非常充裕，不會讓外網封包在進入主機前就被靜默丟棄。"
+            }
+          ],
+          successMsg: "通關破案！封包被安全群組丟棄時，外網會看到 TIMED_OUT 且主機日誌為 0；補回入站規則後，封包立刻一路綠燈進出、成功回傳 HTTP 200 OK！"
+        }
+      ];
+
+      let state = {
+        stageIdx: 0,
+        score: 0,
+        firstTry: true,
+        solved: false,
+        selectedChip: null,
+        placements: {},
+        selectedOption: null
+      };
+
+      const stageContainer = document.getElementById("stage-container");
+      const hudStage = document.getElementById("hud-stage");
+      const hudScore = document.getElementById("hud-score");
+      const progressFill = document.getElementById("progress-fill");
+      const btnReset = document.getElementById("btn-reset");
+
+      function resetSvg() {
+        ["node-internet", "node-igw", "node-public", "node-sg", "node-ec2"].forEach(id => {
+          const box = document.querySelector("#" + id + " .node-box");
+          if (box) box.setAttribute("class", "node-box");
+        });
+        ["wire-1", "wire-2", "wire-3", "wire-4"].forEach(id => {
+          const w = document.getElementById(id);
+          if (w) w.setAttribute("class", "wire");
+        });
+        const pkt = document.getElementById("packet");
+        pkt.setAttribute("visibility", "hidden");
+      }
+
+      function setNodeClass(nodeId, cls) {
+        const box = document.querySelector("#" + nodeId + " .node-box");
+        if (box) box.setAttribute("class", "node-box " + cls);
+      }
+
+      function animatePacket(points, color, tag, onDone) {
+        const pkt = document.getElementById("packet");
+        const dot = document.getElementById("packet-dot");
+        const txt = document.getElementById("packet-tag");
+        dot.setAttribute("fill", color);
+        txt.textContent = tag;
+        pkt.setAttribute("visibility", "visible");
+
+        let seg = 0;
+        let t = 0;
+        const speed = 0.06;
+
+        function step() {
+          if (seg >= points.length - 1) {
+            if (onDone) onDone();
+            return;
+          }
+          const [x1, y1] = points[seg];
+          const [x2, y2] = points[seg + 1];
+          t += speed;
+          const clamped = Math.min(t, 1);
+          const cx = x1 + (x2 - x1) * clamped;
+          const cy = y1 + (y2 - y1) * clamped;
+          dot.setAttribute("cx", cx.toFixed(1));
+          dot.setAttribute("cy", cy.toFixed(1));
+          txt.setAttribute("x", cx.toFixed(1));
+          txt.setAttribute("y", (cy - 16).toFixed(1));
+          if (t >= 1) {
+            seg++;
+            t = 0;
+          }
+          requestAnimationFrame(step);
+        }
+        requestAnimationFrame(step);
+      }
+
+      function playSuccessAnim() {
+        resetSvg();
+        ["node-internet", "node-igw", "node-public", "node-sg", "node-ec2"].forEach(id => setNodeClass(id, "ok"));
+        ["wire-1", "wire-2", "wire-3", "wire-4"].forEach(id => document.getElementById(id).setAttribute("class", "wire lit"));
+        animatePacket(
+          [[61, 104], [206, 104], [382, 104], [582, 104], [685, 104], [582, 104], [382, 104], [206, 104], [61, 104]],
+          "#22c55e",
+          "200 OK"
+        );
+      }
+
+      function playFailAnim(failNodeId) {
+        resetSvg();
+        const coords = {
+          "node-igw": [[61, 104], [206, 104], [140, 104]],
+          "node-public": [[61, 104], [206, 104], [382, 104], [310, 104]],
+          "node-sg": [[61, 104], [206, 104], [382, 104], [582, 104], [495, 104]],
+          "node-ec2": [[61, 104], [206, 104], [382, 104], [582, 104], [685, 104], [620, 104]]
+        };
+        setNodeClass(failNodeId || "node-sg", "err");
+        animatePacket(coords[failNodeId] || coords["node-sg"], "#ef4444", "BLOCKED");
+      }
+
+      function updateHud() {
+        const total = STAGES.length;
+        const current = Math.min(state.stageIdx + 1, total);
+        hudStage.textContent = state.stageIdx >= total ? "完成" : current + " / " + total;
+        hudScore.textContent = state.score;
+        progressFill.style.width = Math.min(100, (state.stageIdx / total) * 100 + (state.solved ? 20 : 0)) + "%";
+      }
+
+      function renderSummary() {
+        updateHud();
+        playSuccessAnim();
+        let rank = "雲端網路新手";
+        if (state.score >= 120) rank = "VPC 架構通關大師";
+        else if (state.score >= 100) rank = "雲端維運即戰力";
+        else if (state.score >= 80) rank = "網路排錯好手";
+
+        stageContainer.innerHTML = `
+          <div class="summary">
+            <span class="stage-badge">全部 5 關通關！</span>
+            <h2>🎉 封包順利完成往返！</h2>
+            <div class="score-big">${state.score} 分</div>
+            <p>獲得稱號：<strong>${rank}</strong><br />
+            你已經走完「外網 → IGW → 公有子網路 → 安全群組 → 私有子網路 EC2 → 回程與 NAT 出站」的完整路徑，並演練了安全群組排錯思路。</p>
+            <button class="btn-primary" id="btn-replay" type="button">再玩一次挑戰滿分（125 分）</button>
+          </div>
+        `;
+        document.getElementById("btn-replay").addEventListener("click", resetGame);
+      }
+
+      function renderStage() {
+        if (state.stageIdx >= STAGES.length) {
+          renderSummary();
+          return;
+        }
+        const st = STAGES[state.stageIdx];
+        updateHud();
+        if (!state.solved) resetSvg();
+
+        let bodyHtml = `
+          <div class="stage-head">
+            <span class="stage-badge">${st.badge}</span>
+            <span style="font-size:0.82rem;color:var(--muted);">每關 20 分｜一次過關 +5 分</span>
+          </div>
+          <h2 class="stage-title">${st.title}</h2>
+          <p class="stage-desc">${st.desc}</p>
+        `;
+
+        if (st.type === "drag") {
+          const usedIds = Object.values(state.placements);
+          bodyHtml += `
+            <div class="puzzle-hint" style="margin-top:10px;">
+              💡 操作提示：拖曳下方元件到上方對應插槽，或<strong>先點元件再點插槽</strong>；點已放置的插槽可清除重放。
+            </div>
+            <div class="slots-grid">
+              ${STAGE1_SLOTS.map(sl => {
+                const valId = state.placements[sl.id];
+                const item = STAGE1_ITEMS.find(i => i.id === valId);
+                return `
+                  <div class="slot ${state.selectedChip ? "tap-target" : ""}" data-slot="${sl.id}">
+                    <div>
+                      <div class="slot-title">${sl.title}</div>
+                      <div class="slot-clue">${sl.clue}</div>
+                    </div>
+                    <div class="slot-value">${item ? item.label : "（尚未放置）"}</div>
+                  </div>
+                `;
+              }).join("")}
+            </div>
+            <div class="bank">
+              ${STAGE1_ITEMS.map(item => {
+                const isUsed = usedIds.includes(item.id);
+                const isSel = state.selectedChip === item.id;
+                return `
+                  <div class="chip ${isUsed ? "used" : ""} ${isSel ? "selected" : ""}"
+                       draggable="${!isUsed}"
+                       data-chip="${item.id}"
+                       role="button"
+                       tabindex="0">${item.label}</div>
+                `;
+              }).join("")}
+            </div>
+          `;
+        } else {
+          bodyHtml += `
+            <div class="options" style="margin-top:12px;">
+              ${st.options.map(opt => `
+                <button type="button" class="opt-btn ${state.selectedOption === opt.key ? "selected" : ""}" data-opt="${opt.key}">
+                  <span class="opt-code">${opt.code}</span><br />
+                  <span>${opt.text}</span>
+                </button>
+              `).join("")}
+            </div>
+          `;
+        }
+
+        bodyHtml += `
+          <div class="actions">
+            <button class="btn-primary" id="btn-submit" type="button" ${state.solved ? "disabled" : ""}>送出並測試封包</button>
+            ${st.type === "drag" && !state.solved ? '<button class="btn-secondary" id="btn-clear-slots" type="button">清空重放</button>' : ""}
+            ${state.solved ? '<button class="btn-primary" id="btn-next" type="button">' + (state.stageIdx === STAGES.length - 1 ? "查看通關成績 →" : "進入下一關 →") + "</button>" : ""}
+          </div>
+          <div class="feedback" id="feedback"></div>
+        `;
+
+        stageContainer.innerHTML = bodyHtml;
+        bindStageEvents(st);
+      }
+
+      function showFeedback(isOk, msg) {
+        const fb = document.getElementById("feedback");
+        fb.className = "feedback show " + (isOk ? "ok" : "err");
+        fb.innerHTML = (isOk ? "✅ " : "❌ ") + msg;
+      }
+
+      function bindStageEvents(st) {
+        if (st.type === "drag") {
+          document.querySelectorAll(".chip").forEach(chip => {
+            const id = chip.dataset.chip;
+            chip.addEventListener("dragstart", e => {
+              e.dataTransfer.setData("text/plain", id);
+            });
+            chip.addEventListener("click", () => {
+              if (state.solved) return;
+              if (Object.values(state.placements).includes(id)) return;
+              state.selectedChip = state.selectedChip === id ? null : id;
+              renderStage();
+            });
+          });
+
+          document.querySelectorAll(".slot").forEach(slot => {
+            const slotId = slot.dataset.slot;
+            slot.addEventListener("dragover", e => {
+              e.preventDefault();
+              slot.classList.add("drag-over");
+            });
+            slot.addEventListener("dragleave", () => slot.classList.remove("drag-over"));
+            slot.addEventListener("drop", e => {
+              e.preventDefault();
+              slot.classList.remove("drag-over");
+              if (state.solved) return;
+              const chipId = e.dataTransfer.getData("text/plain");
+              if (!chipId) return;
+              Object.keys(state.placements).forEach(k => {
+                if (state.placements[k] === chipId) delete state.placements[k];
+              });
+              state.placements[slotId] = chipId;
+              state.selectedChip = null;
+              renderStage();
+            });
+            slot.addEventListener("click", () => {
+              if (state.solved) return;
+              if (state.selectedChip) {
+                state.placements[slotId] = state.selectedChip;
+                state.selectedChip = null;
+                renderStage();
+              } else if (state.placements[slotId]) {
+                delete state.placements[slotId];
+                renderStage();
+              }
+            });
+          });
+
+          const clearBtn = document.getElementById("btn-clear-slots");
+          if (clearBtn) {
+            clearBtn.addEventListener("click", () => {
+              state.placements = {};
+              state.selectedChip = null;
+              renderStage();
+            });
+          }
+        } else {
+          document.querySelectorAll(".opt-btn").forEach(btn => {
+            btn.addEventListener("click", () => {
+              if (state.solved) return;
+              state.selectedOption = btn.dataset.opt;
+              renderStage();
+            });
+          });
+        }
+
+        const submitBtn = document.getElementById("btn-submit");
+        if (submitBtn) {
+          submitBtn.addEventListener("click", () => handleSubmit(st));
+        }
+
+        const nextBtn = document.getElementById("btn-next");
+        if (nextBtn) {
+          nextBtn.addEventListener("click", () => {
+            state.stageIdx++;
+            state.firstTry = true;
+            state.solved = false;
+            state.selectedOption = null;
+            state.selectedChip = null;
+            renderStage();
+          });
+        }
+      }
+
+      function handleSubmit(st) {
+        if (st.type === "drag") {
+          const placedCount = Object.keys(state.placements).length;
+          if (placedCount < STAGE1_SLOTS.length) {
+            showFeedback(false, `還有 ${STAGE1_SLOTS.length - placedCount} 個插槽還沒放元件，請全部放滿再測試封包！`);
+            return;
+          }
+          const wrongSlots = [];
+          STAGE1_SLOTS.forEach(sl => {
+            const el = document.querySelector(`[data-slot="${sl.id}"]`);
+            if (state.placements[sl.id] === sl.answer) {
+              el.classList.add("correct");
+            } else {
+              el.classList.add("wrong");
+              wrongSlots.push(sl);
+            }
+          });
+          if (wrongSlots.length === 0) {
+            const gained = 20 + (state.firstTry ? 5 : 0);
+            state.score += gained;
+            state.solved = true;
+            renderStage();
+            playSuccessAnim();
+            showFeedback(true, `${st.successMsg}（+${gained} 分）`);
+          } else {
+            state.firstTry = false;
+            playFailAnim(wrongSlots[0].nodeId);
+            showFeedback(false, `有 ${wrongSlots.length} 個位置不對（紅框處）。提示：「${wrongSlots[0].title}」${wrongSlots[0].clue}，點紅框可清除重放！`);
+          }
+          return;
+        }
+
+        if (!state.selectedOption) {
+          showFeedback(false, "請先點選一個選項再測試封包！");
+          return;
+        }
+        const chosen = st.options.find(o => o.key === state.selectedOption);
+        const btnEl = document.querySelector(`[data-opt="${chosen.key}"]`);
+        if (chosen.ok) {
+          const gained = 20 + (state.firstTry ? 5 : 0);
+          state.score += gained;
+          state.solved = true;
+          renderStage();
+          const solvedBtn = document.querySelector(`[data-opt="${chosen.key}"]`);
+          if (solvedBtn) solvedBtn.classList.add("correct");
+          playSuccessAnim();
+          showFeedback(true, `${st.successMsg}（+${gained} 分）`);
+        } else {
+          state.firstTry = false;
+          if (btnEl) btnEl.classList.add("wrong");
+          playFailAnim(chosen.failNode);
+          showFeedback(false, chosen.hint);
+        }
+      }
+
+      function resetGame() {
+        state = {
+          stageIdx: 0,
+          score: 0,
+          firstTry: true,
+          solved: false,
+          selectedChip: null,
+          placements: {},
+          selectedOption: null
+        };
+        renderStage();
+      }
+
+      btnReset.addEventListener("click", resetGame);
+      renderStage();
+    })();
+  </script>
+</body>
+</html>

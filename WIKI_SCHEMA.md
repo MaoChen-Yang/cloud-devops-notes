@@ -66,7 +66,9 @@ aliases:
 - `ai/llm-wiki` — LLM Wiki 知識管理模式與 AI 協作維護
 - `aws/architecture` — AWS 核心服務架構實作與資源治理
 - `aws/cloudwatch` — AWS CloudWatch 指標、告警、日誌與儀表板監控
+- `aws/rds` — Amazon RDS 雲端關聯式資料庫建置、權限、效能調校、時間點還原與唯讀複本
 - `database/mysql` — 關聯式資料庫正規化、SQL 查詢、索引、交易與備份
+- `database/postgresql` — PostgreSQL 資料庫維運、容器持久化、最小權限、索引與無鎖建置
 - `devops/ci-cd` — 自動化建置、測試與部署流程（GitHub Actions 等）
 - `devops/docker` — Docker 映像檔、容器、Dockerfile、Compose 與交付流程
 - `devops/github-pages` — GitHub Pages 靜態網站託管與設定

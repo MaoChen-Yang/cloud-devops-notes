@@ -31,3 +31,7 @@
 ## 2026-12-30
 
 - **[PUBLISH]** 更新 `content/articles/luanti-r5-monitoring-postmortem.md` 補充雙機聯測 `G4-A01` 結果（20/20 驗簽、13/13 握手、7 筆 CLI 逾時待改善）；新增 `content/articles/aws-vpc-explained-with-practice.md`（AWS VPC 白話解析與實戰整理）與純前端互動小遊戲 `quartz/static/vpc-packet-game.html`，並同步更新 `content/index.md`。
+
+## 2026-12-31
+
+- **[PUBLISH]** 依 Notion 新增筆記發佈三篇文章：`content/articles/aws-rds-postgresql-practice.md`（Amazon RDS for PostgreSQL 18.7 八單元 13 子單元完整實作）、`content/articles/postgresql-operations-practice.md`（PostgreSQL 18.7 容器化維運、壓測與無鎖建索引，註記單元 1～4 完成）與 `content/articles/aws-cloudformation-iac-practice.md`（CloudFormation `v1_s3_vpc.yaml` 單元一實作）；同步於 `WIKI_SCHEMA.md` 補登 `aws/rds`、`database/postgresql` 標籤，更新 `content/index.md` 與相關文章雙向連結，所有截圖維持 placeholder 且不含任何敏感資訊。

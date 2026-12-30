@@ -30,4 +30,4 @@
 
 ## 2026-12-30
 
-- **[PUBLISH]** 更新 `content/articles/luanti-r5-monitoring-postmortem.md` 補充雙機聯測 `G4-A01` 結果（20/20 驗簽、13/13 握手、7 筆 CLI 逾時待改善）；新增 `content/articles/aws-vpc-explained-with-practice.md`（AWS VPC 白話解析與實戰整理）與純前端互動小遊戲 `content/assets/vpc-packet-game.html`，並同步更新 `content/index.md`。
+- **[PUBLISH]** 更新 `content/articles/luanti-r5-monitoring-postmortem.md` 補充雙機聯測 `G4-A01` 結果（20/20 驗簽、13/13 握手、7 筆 CLI 逾時待改善）；新增 `content/articles/aws-vpc-explained-with-practice.md`（AWS VPC 白話解析與實戰整理）與純前端互動小遊戲 `quartz/static/vpc-packet-game.html`，並同步更新 `content/index.md`。

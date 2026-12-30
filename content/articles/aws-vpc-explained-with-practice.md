@@ -122,11 +122,11 @@ flowchart LR
 
 看完觀念之後，直接用底下的純前端互動遊戲走一遍封包路線。遊戲包含 5 個關卡（架構拼裝、公有路由、安全群組有狀態門禁、NAT 私有出站、實戰排錯），支援電腦滑鼠拖曳與手機點擊放置，答錯會有白話提示、答對會有封包動畫並計分：
 
-- 👉 [點此全螢幕開啟 VPC 封包闖關小遊戲](../assets/vpc-packet-game.html)（手機建議點此開啟，畫面更寬敞）
+- 👉 [點此全螢幕開啟 VPC 封包闖關小遊戲](../static/vpc-packet-game.html)（手機建議點此開啟，畫面更寬敞）
 
 <div style="margin: 1.25rem 0; border-radius: 12px; overflow: hidden; border: 1px solid rgba(143, 159, 169, 0.35); box-shadow: 0 8px 24px rgba(0,0,0,0.12);">
   <iframe
-    src="../assets/vpc-packet-game.html"
+    src="../static/vpc-packet-game.html"
     title="VPC 封包闖關互動小遊戲"
     loading="lazy"
     style="width: 100%; height: 780px; border: 0; display: block; background: #0f172a;"

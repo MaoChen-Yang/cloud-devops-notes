@@ -36,8 +36,8 @@ aliases:
 ![[debris-flow-console-demo.png|土石流即時監測系統值班監控台展示版截圖（使用虛構站點與合成影像，不代表真實地點狀況）]]
 
 - **情境**：值班人員無法同時盯上百支 CCTV。
-- **角色**：個人建置，將 CCTV 抓圖、YOLO11-seg 影像判釋、FastAPI 監控台以 Docker Compose 串接，並接入 Prometheus 與 GitHub Actions CI/CD。
-- **結果**：具警報優先佇列、兩段式紅燈遲滯、離線 SVG 地圖與 115 年度潛勢溪流圖層，以及 6 項監控指標與 5 條告警規則；公開 Demo 使用虛構站點與合成影像，並標示非即時監測。
+- **角色**：把 CCTV 抓圖、YOLO11-seg 影像判釋與 FastAPI 監控台串起來，以 Docker Compose 部署網頁與 Prometheus，並用 GitHub Actions 自動測試與建置映像檔。
+- **結果**：監控台把紅燈與異常站點排在最前面，斷網時可改用內建離線地圖；另有 6 項監控指標與 5 條告警規則。公開 Demo 使用虛構站點與合成影像。
 - **連結**：[原始碼（GitHub）](https://github.com/MaoChen-Yang/debris-flow-monitoring)｜[線上 Demo](https://maochen-yang.github.io/debris-flow-monitoring/)
 
 ### 2. Luanti 第二次攻防復盤

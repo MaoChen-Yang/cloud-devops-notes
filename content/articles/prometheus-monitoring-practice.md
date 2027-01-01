@@ -74,9 +74,9 @@ server {
 
 `9113/metrics` 重新整理前後，`nginx_http_requests_total` 從 `9` 變成 `16`：
 
-![[prometheus-metrics-before.png|nginx_http_requests_total 為 9，nginx_up 為 1]]
+![[prometheus-metrics-before.png|nginx_http_requests_total 為 9，nginx_up 為 1。]]
 
-![[prometheus-metrics-after.png|nginx_http_requests_total 上升到 16，nginx_up 維持 1]]
+![[prometheus-metrics-after.png|nginx_http_requests_total 上升到 16，nginx_up 維持 1。]]
 
 ---
 
@@ -198,7 +198,7 @@ while true; do curl -s -o /dev/null localhost:8080; done
 
 `CxcxcTrafficSpike` 亮起 `FIRING`，以及流量衝到約 `109 RPS` 的曲線：
 
-![[prometheus-spike-firing.png|CxcxcTrafficSpike 告警狀態為 FIRING，數值約 80.7]]
+![[prometheus-spike-firing.png|CxcxcTrafficSpike 告警狀態為 FIRING，數值約 80.7。]]
 
 ![[prometheus-spike-graph.png|rate 曲線最高約 109，尾端開始回落]]
 

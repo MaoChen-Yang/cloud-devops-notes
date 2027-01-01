@@ -61,7 +61,7 @@ POSTGRES_PASSWORD=<practice-password>
 
 ![[postgres-pgadmin-connected.png|pgAdmin 連上 cxcxc-db 後的儀表板]]
 
-![[postgres-select-version.png|查詢結果顯示資料庫 reviews、使用者 postgres 與 PostgreSQL 18.7]]
+![[postgres-select-version.png|查詢結果顯示資料庫 reviews、使用者 postgres 與 PostgreSQL 18.7。]]
 
 ---
 
@@ -88,17 +88,17 @@ GRANT SELECT, INSERT, UPDATE ON reviews TO cxcxc_app;
 
 交易中刪除後剩 `0` 筆，`ROLLBACK` 之後回到 `3` 筆：
 
-![[postgres-begin-delete-zero.png|BEGIN 後執行 DELETE，查詢筆數為 0]]
+![[postgres-begin-delete-zero.png|BEGIN 後執行 DELETE，查詢筆數為 0 筆]]
 
-![[postgres-rollback-three.png|執行 ROLLBACK 後查詢筆數回到 3]]
+![[postgres-rollback-three.png|執行 ROLLBACK 後查詢筆數回到 3 筆]]
 
 刪掉容器重建後資料仍是 `3` 筆：
 
-![[postgres-recreate-persist.png|移除並重建 cxcxc-db 容器後，查詢筆數仍為 3]]
+![[postgres-recreate-persist.png|移除並重建 cxcxc-db 容器後，查詢筆數仍為 3 筆]]
 
 以 `cxcxc_app` 執行刪表時被擋下：
 
-![[postgres-drop-blocked.png|DROP TABLE 被拒絕，顯示 must be owner of table reviews 與 SQL state 42501]]
+![[postgres-drop-blocked.png|DROP TABLE 被拒絕，顯示 must be owner of table reviews 與 SQL state 42501。]]
 
 ---
 
@@ -125,9 +125,9 @@ GRANT SELECT, INSERT, UPDATE ON reviews TO cxcxc_app;
 
 同一組查詢在 `pgbench` 的前後數據：
 
-![[postgres-pgbench-before.png|建索引前 pgbench 結果，平均延遲 1563.490 ms、tps 6.395949]]
+![[postgres-pgbench-before.png|建索引前 pgbench 結果，平均延遲 1563.490 ms、tps 6.395949。]]
 
-![[postgres-pgbench-after.png|建索引後 pgbench 結果，平均延遲 0.971 ms、tps 10303.162718]]
+![[postgres-pgbench-after.png|建索引後 pgbench 結果，平均延遲 0.971 ms、tps 10303.162718。]]
 
 ---
 

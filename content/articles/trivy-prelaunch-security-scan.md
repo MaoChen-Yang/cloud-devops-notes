@@ -137,7 +137,7 @@ DS-0002
 
 ![[trivy-compose-healthy.png|docker compose ps 顯示 cxcxc-web 狀態為 healthy]]
 
-![[trivy-config-zero.png|trivy config web/ 的 Misconfigurations 為 0]]
+![[trivy-config-zero.png|trivy config web/ 的 Misconfigurations 為 0。]]
 
 ---
 

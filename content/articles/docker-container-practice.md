@@ -39,7 +39,7 @@ aliases:
 
 `docker images` 看到拉下來的 `node:22-slim`，接著啟動 nginx 並打開瀏覽器確認：
 
-![[docker-images-node-slim.png|docker images 列出 node:22-slim，並以容器執行 node -v 顯示 v22.24.0]]
+![[docker-images-node-slim.png|docker images 列出 node:22-slim，並以容器執行 node -v 顯示 v22.24.0。]]
 
 ![[docker-run-nginx-ps.png|docker run 啟動 nginx 並用 docker ps 確認 8080 對應 80 埠]]
 
@@ -134,11 +134,11 @@ docker run --name web -p 8080:80 -v "$PWD/site":/usr/share/nginx/html nginx
 
 修正網址後日誌從 `000` 變成 `200`：
 
-![[docker-checker-000-to-200.png|cxcxc-checker 日誌原本為 000，重跑 up -d 後變成 200]]
+![[docker-checker-000-to-200.png|cxcxc-checker 日誌原本為 000，重跑 up -d 後變成 200。]]
 
 `stop` 再 `start` 之後，日誌依序出現 `200 → 000 → 200`：
 
-![[docker-checker-200-000-200.png|cxcxc-checker 日誌依序出現 200、000、200]]
+![[docker-checker-200-000-200.png|cxcxc-checker 日誌依序出現 200、000、200。]]
 
 ---
 

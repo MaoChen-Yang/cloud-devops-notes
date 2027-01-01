@@ -42,3 +42,4 @@
 - **[LINT]** 內容修正（階段 2）：更正 `aws-rds-postgresql-practice` 的 `course-site-stack` 來源與 Mermaid 架構圖語法、首頁第二波告警的敘述範圍；更新 `about-me` 學習方向；為 `devops-blog-setup-and-git-walkthrough` 的 Node.js 22 與 Pages 未啟用狀態、`docker-container-practice` 的動作 32 補註；`aws-classic-architecture-ten-chapters`、`aws-vpc-explained-with-practice`、`mysql-database-sql-practice` 的 `updated` 對齊實際修改日 2026-12-31。
 - **[INGEST]** 依 2026-12-31 攻防演練紀錄整理草稿 `content/articles/luanti-r5-monitoring-round-two.md`（R5 監控視角），維持 `draft: true`，待作者審查。
 - **[PUBLISH]** 依作者審查意見修訂 `content/articles/luanti-r5-monitoring-round-two.md`（註明 AI 代跑巡檢、登入實測與對時說明），改為 `draft: false` 並加入 `content/index.md`。
+- **[LINT]** 長文整理（階段 4）：將 Cua Driver 段落自 `devops-blog-setup-and-git-walkthrough` 獨立為 `content/articles/cua-driver-project-scoped-setup.md` 並加入首頁；移除本機路徑、將過長指令拆為多行，並為首頁與多篇文章的長段落換段。

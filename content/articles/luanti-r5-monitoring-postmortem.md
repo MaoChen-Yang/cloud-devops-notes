@@ -2,7 +2,7 @@
 title: "第一次守伺服器就被同學圍攻：我的監控攻防日記"
 description: "我們 7 個人（R1～R7）在 AWS 上架了一台 Luanti 遊戲伺服器跟別組互攻。記錄我負責 R5 監控的建置過程、第一波告警慢了 8 分鐘又漏寄信的慘痛教訓，以及補救後第二波全部成功寄信的實戰復盤。"
 date: 2026-12-28
-updated: 2026-12-30
+updated: 2027-01-01
 type: article
 tags:
   - aws/cloudwatch
@@ -25,7 +25,11 @@ aliases:
 
 ## 一、上場前：我幫這台伺服器裝了哪些眼睛？
 
-我們的遊戲主機架在 **AWS 雪梨區域（`ap-southeast-2`）**，規格是一台 `t3.small`（Amazon Linux 2023），裡頭用一個獨立盒子（Docker 容器）跑 Luanti 遊戲伺服器。為了安全，這台機器對外只開遊戲用的 `UDP 30000` 埠，**完全不開 SSH 門**——我平常是從瀏覽器透過免開 SSH 的遠端通道（AWS SSM Session Manager）進機操作。主機身上也已經掛好一張臨時工作證（IAM Role：`luanti-ec2-role`），裡面放著允許遠端連線（`AmazonSSMManagedInstanceCore`）跟上傳監控數據（`CloudWatchAgentServerPolicy`）兩張權限卡。
+我們的遊戲主機架在 **AWS 雪梨區域（`ap-southeast-2`）**，規格是一台 `t3.small`（Amazon Linux 2023），裡頭用一個獨立盒子（Docker 容器）跑 Luanti 遊戲伺服器。
+
+為了安全，這台機器對外只開遊戲用的 `UDP 30000` 埠，**完全不開 SSH 門**——我平常是從瀏覽器透過免開 SSH 的遠端通道（AWS SSM Session Manager）進機操作。
+
+主機身上也已經掛好一張臨時工作證（IAM Role：`luanti-ec2-role`），裡面放著允許遠端連線（`AmazonSSMManagedInstanceCore`）跟上傳監控數據（`CloudWatchAgentServerPolicy`）兩張權限卡。
 
 為了方便事後分帳跟清理，我建的每一個監控資源都乖乖貼上兩張便利貼（Tag）：`Project=luanti-warmup` 跟 `Owner=R5`。
 
@@ -39,7 +43,9 @@ aliases:
 - **高記憶體告警（`luanti-g4-mem-high`）**：遊戲伺服器最怕記憶體爆掉被系統強制砍掉行程（OOM Killer）。我設定記憶體使用率（`mem_used_percent`）**超過 80% 且連續維持 5 分鐘**才發警報，刻意留 5 分鐘緩衝，避免玩家剛進場的瞬間尖峰造成誤報。
 
 ### 3. 裝在主機裡的監控小幫手（CloudWatch Agent）
-AWS 從外面只看得到虛擬機的 CPU 跟網路流量，**看不到作業系統裡面記憶體跟硬碟用了多少**。所以我透過 SSM 連進主機裝了 CloudWatch Agent，讓它每 60 秒回報一次記憶體使用率（`mem_used_percent`）跟根目錄 `/` 的硬碟使用率（`disk_used_percent`），並統一歸納到單一主機維度（`InstanceId`），省得圖表被一堆磁碟代號搞亂。平時沒事時，這台主機記憶體大概吃 17.8%～19%，硬碟大概用掉 11%～12.1%。
+AWS 從外面只看得到虛擬機的 CPU 跟網路流量，**看不到作業系統裡面記憶體跟硬碟用了多少**。
+
+所以我透過 SSM 連進主機裝了 CloudWatch Agent，讓它每 60 秒回報一次記憶體使用率（`mem_used_percent`）跟根目錄 `/` 的硬碟使用率（`disk_used_percent`），並統一歸納到單一主機維度（`InstanceId`），省得圖表被一堆磁碟代號搞亂。平時沒事時，這台主機記憶體大概吃 17.8%～19%，硬碟大概用掉 11%～12.1%。
 
 ### 4. 零入侵的「在線人數」小鬧鐘（自訂指標 + `systemd timer`）
 監控小幫手只懂作業系統，看不懂「現在有幾個玩家在線上」。我先確認過遊戲容器裡沒有內建 Prometheus 指標端點，但每次有人進出，容器日誌都會乖乖印出 `List of players:` 名單。

@@ -2,7 +2,7 @@
 title: "Kubernetes 叢集建置紀錄：Vagrant 三節點環境"
 description: "在 Windows 主機以 Vagrant 與 VirtualBox 建立 Rocky Linux 9 三節點 Kubernetes v1.24.0 叢集，整理 Control Plane 與 Worker 分工、containerd／CRI／CNI 角色、自動化安裝流程，以及網路與套件來源問題的排除紀錄。"
 date: 2026-12-28
-updated: 2026-12-28
+updated: 2027-01-01
 type: article
 tags:
   - devops/kubernetes
@@ -14,7 +14,9 @@ aliases:
   - "Kubernetes 叢集建置"
 ---
 
-單機跑幾個容器時用 Docker Compose 就很順手，但一旦需要多台主機分工、故障自動重建與統一排程，就會進入 **Kubernetes（K8s，容器編排系統）** 的領域。這篇整理在 Windows 主機上透過 Vagrant 與 VirtualBox 建立三節點 Rocky Linux 9 叢集（Kubernetes `v1.24.0`）的建置流程、核心元件分工、底層容器介面，以及過程中碰到的網路與套件來源排錯紀錄。
+單機跑幾個容器時用 Docker Compose 就很順手，但一旦需要多台主機分工、故障自動重建與統一排程，就會進入 **Kubernetes（K8s，容器編排系統）** 的領域。
+
+這篇整理在 Windows 主機上透過 Vagrant 與 VirtualBox 建立三節點 Rocky Linux 9 叢集（Kubernetes `v1.24.0`）的建置流程、核心元件分工、底層容器介面，以及過程中碰到的網路與套件來源排錯紀錄。
 
 > **截圖說明**：文章內的截圖位置保留為 placeholder，後續補上遮蔽環境資訊後的實測畫面。
 
@@ -65,10 +67,16 @@ Kubernetes 叢集分成 **Control Plane（控制平面，負責決策與記錄�
 
 剛進 K8s 1.24 環境時常會冒出一個疑問：「為什麼說 K8s 棄用了 Docker？在節點打 `docker ps` 怎麼看不到 K8s 跑的容器？」把底層三個名詞拆開看就很清楚：
 
-1. **CRI（Container Runtime Interface，容器執行時介面）**：`kubelet` 用來命令底層容器引擎的標準 gRPC 介面。Docker Engine 本身沒有實作 CRI，舊版 K8s（1.23 以前）得靠內建轉接頭 `dockershim` 繞兩層；K8s 1.24 正式移除 `dockershim`，改由 `kubelet` 直接透過 CRI 溝通容器引擎。
-2. **`containerd`（高階容器常駐服務）與 `runc`（低階執行工具）**：`containerd` 負責拉取映像檔、管理快照與呼叫底層 `runc` 建立 Linux Namespaces（隔離）與 cgroups（限額）。因為 Docker 打包出來的映像檔同樣符合 **OCI（Open Container Initiative，開放容器標準）**，`Dockerfile` 與現有映像檔完全不用改就能在 `containerd` 上運行；差別只在節點底層除錯指令從 `docker` 改為 **`crictl`**（專看 K8s 的 `k8s.io` 命名空間）、`nerdctl` 或 `ctr`。
+1. **CRI（Container Runtime Interface，容器執行時介面）**：`kubelet` 用來命令底層容器引擎的標準 gRPC 介面。
+
+   Docker Engine 本身沒有實作 CRI，舊版 K8s（1.23 以前）得靠內建轉接頭 `dockershim` 繞兩層；K8s 1.24 正式移除 `dockershim`，改由 `kubelet` 直接透過 CRI 溝通容器引擎。
+2. **`containerd`（高階容器常駐服務）與 `runc`（低階執行工具）**：`containerd` 負責拉取映像檔、管理快照與呼叫底層 `runc` 建立 Linux Namespaces（隔離）與 cgroups（限額）。
+
+   因為 Docker 打包出來的映像檔同樣符合 **OCI（Open Container Initiative，開放容器標準）**，`Dockerfile` 與現有映像檔完全不用改就能在 `containerd` 上運行；差別只在節點底層除錯指令從 `docker` 改為 **`crictl`**（專看 K8s 的 `k8s.io` 命名空間）、`nerdctl` 或 `ctr`。
    - 在 Rocky Linux 9 上部署 `containerd` 時，`/etc/containerd/config.toml` 須確認 **`SystemdCgroup = true`**，與 `kubelet` 統一使用 `systemd` cgroup driver，避免高負載時資源控管不一致。
-3. **CNI（Container Network Interface，容器網路介面）**：當 `containerd` 建好 Pod 的基礎網路空間（Pause 容器）後，呼叫 CNI 外掛（組態在 `/etc/cni/net.d`，執行檔在 `/opt/cni/bin`）配發跨節點互通的 Pod IP 與路由。本次三節點叢集採用 **Calico** 作為 CNI 外掛（另也對照過 Flannel 網路，多網卡節點須注意指定 `--iface` 並讓 CIDR 與 `--pod-network-cidr` 一致）。
+3. **CNI（Container Network Interface，容器網路介面）**：當 `containerd` 建好 Pod 的基礎網路空間（Pause 容器）後，呼叫 CNI 外掛（組態在 `/etc/cni/net.d`，執行檔在 `/opt/cni/bin`）配發跨節點互通的 Pod IP 與路由。
+
+   本次三節點叢集採用 **Calico** 作為 CNI 外掛（另也對照過 Flannel 網路，多網卡節點須注意指定 `--iface` 並讓 CIDR 與 `--pod-network-cidr` 一致）。
 
 ---
 
@@ -88,7 +96,19 @@ Kubernetes 叢集分成 **Control Plane（控制平面，負責決策與記錄�
 1. `./runenv-1.24.sh`：透過 Ansible 平行設定三台主機的系統參數、`containerd` 與套件庫，確認三台輸出皆為 `unreachable=0 failed=0`。
 2. `./runk8s-1.24.sh`：在 `master` 執行 `kubeadm init` 初始化控制平面（配置 kubeconfig 憑證）、讓 `node1` 與 `node2` 透過 `kubeadm join` 加入叢集，並自動套用 Calico CNI 網路外掛。
 
-（若是純手動 `kubeadm` 建置，則會在 `master` 執行 `kubeadm init --service-cidr 10.96.0.0/12 --pod-network-cidr 172.16.0.0/16 --apiserver-advertise-address 0.0.0.0`，再於 `node1`/`node2` 執行帶有一次性 `<token>` 與 `<ca-cert-hash>` 的 `kubeadm join`，最後套用 CNI YAML 讓節點從 `NotReady` 轉為 `Ready`。）
+若是純手動 `kubeadm` 建置，流程會是：
+
+1. 在 `master` 執行 `kubeadm init`：
+
+   ```bash
+   kubeadm init \
+     --service-cidr 10.96.0.0/12 \
+     --pod-network-cidr 172.16.0.0/16 \
+     --apiserver-advertise-address 0.0.0.0
+   ```
+
+2. 在 `node1`/`node2` 執行帶有一次性 `<token>` 與 `<ca-cert-hash>` 的 `kubeadm join`。
+3. 套用 CNI YAML，讓節點從 `NotReady` 轉為 `Ready`。
 
 ### 3. 叢集狀態驗證
 執行 `kubectl get nodes` 與 `kubectl get pods -A` 確認安裝結果：
@@ -109,11 +129,15 @@ Kubernetes 叢集分成 **Control Plane（控制平面，負責決策與記錄�
 
 ### 2. Master 網路異常與初始化逾時
 建立虛擬網卡或從 `master` 執行 `./runenv-1.24.sh` 對三台主機平行初始化時，容易因為虛擬網卡狀態未就緒或暫時性網路逾時中斷。
-- **排除方式**：透過 `vagrant reload master` 重新套用 `Vagrantfile` 網路設定並重啟主機，再重複執行 `./runenv-1.24.sh` 直到三台節點都出現 `unreachable=0 failed=0`。若遇到 CNI 跨節點連線異常，則依序檢查 `iptables` 規則、Rocky Linux 9 底層 `nftables` 相容性，以及 `/etc/sysctl.d/k8s.conf` 中的 `bridge-nf-call-iptables` 與 `ip_forward` 是否確實為 `1`。
+- **排除方式**：透過 `vagrant reload master` 重新套用 `Vagrantfile` 網路設定並重啟主機，再重複執行 `./runenv-1.24.sh` 直到三台節點都出現 `unreachable=0 failed=0`。
+
+  若遇到 CNI 跨節點連線異常，則依序檢查 `iptables` 規則、Rocky Linux 9 底層 `nftables` 相容性，以及 `/etc/sysctl.d/k8s.conf` 中的 `bridge-nf-call-iptables` 與 `ip_forward` 是否確實為 `1`。
 
 ### 3. 套件來源與版本相容問題
 - **Kubernetes YUM 套件庫**：使用新版官方來源 `https://pkgs.k8s.io/core:/stable:/v1.24/rpm/`（搭配 GPG 金鑰驗證），安裝時明確鎖定版本（如 `kubectl-1.24.0`）並加上 `--disableexcludes=kubernetes`。
-- **Rocky Linux 9 安裝 Docker CE 相容性**：前置練習在 Rocky Linux 9 節點直接 `yum install docker-ce -y` 裝最新版時，出現無法啟動容器的狀況；改鎖定相容版本 `docker-ce-24.0.7-1.el9.x86_64`，並修改 `/usr/lib/systemd/system/docker.service` 的 `ExecStart`（加上 `--default-ulimit nofile=65536:65536` 與 `--containerd=/run/containerd/containerd.sock`）後執行 `systemctl daemon-reload` 與重啟服務即恢復正常。
+- **Rocky Linux 9 安裝 Docker CE 相容性**：前置練習在 Rocky Linux 9 節點直接 `yum install docker-ce -y` 裝最新版時，出現無法啟動容器的狀況。
+
+  改鎖定相容版本 `docker-ce-24.0.7-1.el9.x86_64`，並修改 `/usr/lib/systemd/system/docker.service` 的 `ExecStart`（加上 `--default-ulimit nofile=65536:65536` 與 `--containerd=/run/containerd/containerd.sock`）後執行 `systemctl daemon-reload` 與重啟服務即恢復正常。
 - **Docker Hub 拉取次數限制**：匿名帳號每 6 小時限制拉取 100 次，頻繁測試很容易撞到 `pull rate limit`；後續部署 YAML 統一將 `imagePullPolicy` 設為 `IfNotPresent`，本機已有映像檔時不再重複連網拉取。
 
 > **[截圖 Placeholder]** 預留 `./runenv-1.24.sh` 三台主機 `failed=0` 摘要畫面（待補遮蔽後截圖）。

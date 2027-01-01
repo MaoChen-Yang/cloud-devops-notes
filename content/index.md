@@ -31,14 +31,30 @@ aliases:
 
 這陣子我把重心放在「真的動手把東西架起來、壞掉時查得出來」，目前累積的實作經驗大概分成這幾塊：
 
-- **AWS 雲端基礎與架構**：我在雪梨區域（`ap-southeast-2`）用主控台從頭跑完十章、47 個實作動作，親手搭過雲端倉庫（S3）、獨立私有網路（VPC）、虛擬主機（EC2）、臨時工作證（IAM Role）跟稽核監視器（CloudTrail），做完也照相依順序清到只剩每月預算提醒；接續也以 YAML 範本練習 CloudFormation 基礎設施即程式碼（[[aws-cloudformation-iac-practice|AWS CloudFormation 基礎設施即程式碼]]），並完成 8 大單元、13 個子單元的 [[aws-rds-postgresql-practice|Amazon RDS 上雲實作]]（私有網路隔離、IAM 短效憑證、PITR 災難還原與唯讀複本）。現在也正在準備 AWS SAA（Solutions Architect Associate）認證。
-- **監控、告警與日誌排查**：不只看主機 CPU，也練過在主機裝監控小幫手（CloudWatch Agent）收記憶體、硬碟與網站日誌，搭配外部定時撥測（Synthetics 金絲雀）、雲端廣播站（SNS）、日誌查詢（Logs Insights）與操作紀錄（CloudTrail）排查故障；另外也實作過 Prometheus 監控鏈路，包含 Nginx `stub_status`、Exporter 指標翻譯、5 秒定時抓取、PromQL 速率換算（`rate()`）與斷線／流量暴增告警，整理在 [[prometheus-monitoring-practice|Prometheus 監控實作：從指標收集到告警]]。
+- **AWS 雲端基礎與架構**：我在雪梨區域（`ap-southeast-2`）用主控台從頭跑完十章、47 個實作動作，親手搭過雲端倉庫（S3）、獨立私有網路（VPC）、虛擬主機（EC2）、臨時工作證（IAM Role）跟稽核監視器（CloudTrail），做完也照相依順序清到只剩每月預算提醒；接續也以 YAML 範本練習 CloudFormation 基礎設施即程式碼（[[aws-cloudformation-iac-practice|AWS CloudFormation 基礎設施即程式碼]]），並完成 8 大單元、13 個子單元的 [[aws-rds-postgresql-practice|Amazon RDS 上雲實作]]（私有網路隔離、IAM 短效憑證、PITR 災難還原與唯讀複本）。
+
+  現在也正在準備 AWS SAA（Solutions Architect Associate）認證。
+- **監控、告警與日誌排查**：不只看主機 CPU，也練過在主機裝監控小幫手（CloudWatch Agent）收記憶體、硬碟與網站日誌，搭配外部定時撥測（Synthetics 金絲雀）、雲端廣播站（SNS）、日誌查詢（Logs Insights）與操作紀錄（CloudTrail）排查故障。
+
+  另外也實作過 Prometheus 監控鏈路，包含 Nginx `stub_status`、Exporter 指標翻譯、5 秒定時抓取、PromQL 速率換算（`rate()`）與斷線／流量暴增告警，整理在 [[prometheus-monitoring-practice|Prometheus 監控實作：從指標收集到告警]]。
 - **Git 協作與自動化部署（CI/CD）**：從最基本的分支、開 PR、解衝突，到自己寫 GitHub Actions 的 `build → test → deploy` 三站流程，讓程式碼一推上去就能自動檢查並發佈到 GitHub Pages。中間也解過 YAML 縮排錯誤跟 Linux 執行權限的小坑，細節都記在 [[hands-on-devops-course-1-1-to-6-2|DevOps 手打實作全紀錄]]。
-- **容器與編排實作（Docker / Compose）**：完整走過映像檔拉取、容器生命週期、`logs`／`exec` 除錯、Volume 掛載保存資料、`.dockerignore` 與多階段建置（將映像檔由 `1.53GB` 瘦身至 `105MB`）、Compose 多服務內網 DNS 溝通，以及用 GitHub Actions 自動推送映像檔到 Docker Hub，完整路徑見 [[docker-container-practice|Docker 容器實作：從映像檔到 Compose]]；土石流監測小專題同樣採用 Docker Compose 整合服務與 Prometheus 監控。
-- **Kubernetes 叢集與資源物件**：透過 Vagrant 與 VirtualBox 建置三節點 Rocky Linux 9 叢集（K8s `v1.24.0` + Calico CNI + `containerd`），釐清 Control Plane／Worker 分工與 CRI／CNI 機制，並實作以 NFS 跨節點共享儲存、ConfigMap、Secret、Deployment 與 NodePort Service 部署 WordPress + MariaDB 與 YAML 災難還原，整理在 [[kubernetes-cluster-setup|Kubernetes 叢集建置紀錄：Vagrant 三節點環境]] 與 [[kubernetes-wordpress-deployment|Kubernetes 資源物件實作：WordPress 與 MariaDB 部署]]。
-- **基礎資安與網路實作（Trivy / Cisco / Wireshark）**：練過不小心把敏感檔案推上 Git 時的補救流程（作廢憑證、移除追蹤與補上 `.gitignore`），也實作過以 Trivy 執行映像檔、專案目錄與 Dockerfile 三層上線前掃描（將漏洞從 `66` 清零並產出正式報告檔），詳見 [[trivy-prelaunch-security-scan|Trivy 上線前資安檢查：映像檔、專案與 Dockerfile 三層掃描]]；網路層走過 Cisco IOS、VLAN／802.1Q Trunk、單臂路由、靜態與 OSPFv2 路由、NAT／PAT、Extended ACL、VTY SSH 與 Site-to-Site IPSec VPN，整理在 [[cisco-network-foundations|Cisco 網路基礎實作：IOS、VLAN 與路由]] 與 [[cisco-nat-acl-ipsec-vpn-lab|Cisco Lab 實作：NAT、ACL 與 IPSec VPN]]；授權實驗環境中也練習過資訊蒐集觀念、弱點掃描、Wireshark 封包過濾判讀與防護強化，整理在 [[kali-wireshark-security-practice|Kali Linux 與 Wireshark 封包分析]]。
-- **Linux 伺服器與 VMware 虛擬化**：在 Ubuntu 24.04 LTS 與雙網段環境架設過 pfSense、DHCP、BIND9 DNS、Nginx 反向代理、fail2ban／GoAccess、XigmaNAS／RAID、LibreNMS、Webmin 與 Clonezilla；虛擬化則實作 VMware vSphere 巢狀環境（AD／DC／DNS、vSwitch／VMkernel、iSCSI 共享儲存、vMotion 與 HA／FT），整理在 [[linux-server-vmware-practice|Linux Server 與 VMware 虛擬化實作]]。
-- **關聯式資料庫與 SQL（MySQL / PostgreSQL）**：掌握資料表正規化、PK／FK 約束、DDL／DML／DQL／DCL、JOIN 與分組統計、B-Tree 索引與 `EXPLAIN` 調校、交易 ACID 與 `mysqldump` 邏輯備份（[[mysql-database-sql-practice|MySQL 資料庫設計與 SQL 實作]]）；另外完成 PostgreSQL 18.7 容器化維運、最小權限、百萬筆壓測調校與 `CONCURRENTLY` 無鎖建索引（[[postgresql-operations-practice|PostgreSQL 資料庫維運實作]]），以及 [[aws-rds-postgresql-practice|Amazon RDS 上雲實作]] 的雲端託管、監控、還原與讀寫分離。
+- **容器與編排實作（Docker / Compose）**：完整走過映像檔拉取、容器生命週期、`logs`／`exec` 除錯、Volume 掛載保存資料、`.dockerignore` 與多階段建置（將映像檔由 `1.53GB` 瘦身至 `105MB`）、Compose 多服務內網 DNS 溝通，以及用 GitHub Actions 自動推送映像檔到 Docker Hub，完整路徑見 [[docker-container-practice|Docker 容器實作：從映像檔到 Compose]]。
+
+  土石流監測小專題同樣採用 Docker Compose 整合服務與 Prometheus 監控。
+- **Kubernetes 叢集與資源物件**：透過 Vagrant 與 VirtualBox 建置三節點 Rocky Linux 9 叢集（K8s `v1.24.0` + Calico CNI + `containerd`），釐清 Control Plane／Worker 分工與 CRI／CNI 機制。
+
+  也實作以 NFS 跨節點共享儲存、ConfigMap、Secret、Deployment 與 NodePort Service 部署 WordPress + MariaDB 與 YAML 災難還原，整理在 [[kubernetes-cluster-setup|Kubernetes 叢集建置紀錄：Vagrant 三節點環境]] 與 [[kubernetes-wordpress-deployment|Kubernetes 資源物件實作：WordPress 與 MariaDB 部署]]。
+- **基礎資安與網路實作（Trivy / Cisco / Wireshark）**：練過不小心把敏感檔案推上 Git 時的補救流程（作廢憑證、移除追蹤與補上 `.gitignore`），也實作過以 Trivy 執行映像檔、專案目錄與 Dockerfile 三層上線前掃描（將漏洞從 `66` 清零並產出正式報告檔），詳見 [[trivy-prelaunch-security-scan|Trivy 上線前資安檢查：映像檔、專案與 Dockerfile 三層掃描]]。
+
+  網路層走過 Cisco IOS、VLAN／802.1Q Trunk、單臂路由、靜態與 OSPFv2 路由、NAT／PAT、Extended ACL、VTY SSH 與 Site-to-Site IPSec VPN，整理在 [[cisco-network-foundations|Cisco 網路基礎實作：IOS、VLAN 與路由]] 與 [[cisco-nat-acl-ipsec-vpn-lab|Cisco Lab 實作：NAT、ACL 與 IPSec VPN]]。
+
+  授權實驗環境中也練習過資訊蒐集觀念、弱點掃描、Wireshark 封包過濾判讀與防護強化，整理在 [[kali-wireshark-security-practice|Kali Linux 與 Wireshark 封包分析]]。
+- **Linux 伺服器與 VMware 虛擬化**：在 Ubuntu 24.04 LTS 與雙網段環境架設過 pfSense、DHCP、BIND9 DNS、Nginx 反向代理、fail2ban／GoAccess、XigmaNAS／RAID、LibreNMS、Webmin 與 Clonezilla。
+
+  虛擬化則實作 VMware vSphere 巢狀環境（AD／DC／DNS、vSwitch／VMkernel、iSCSI 共享儲存、vMotion 與 HA／FT），整理在 [[linux-server-vmware-practice|Linux Server 與 VMware 虛擬化實作]]。
+- **關聯式資料庫與 SQL（MySQL / PostgreSQL）**：掌握資料表正規化、PK／FK 約束、DDL／DML／DQL／DCL、JOIN 與分組統計、B-Tree 索引與 `EXPLAIN` 調校、交易 ACID 與 `mysqldump` 邏輯備份（[[mysql-database-sql-practice|MySQL 資料庫設計與 SQL 實作]]）。
+
+  另外完成 PostgreSQL 18.7 容器化維運、最小權限、百萬筆壓測調校與 `CONCURRENTLY` 無鎖建索引（[[postgresql-operations-practice|PostgreSQL 資料庫維運實作]]），以及 [[aws-rds-postgresql-practice|Amazon RDS 上雲實作]] 的雲端託管、監控、還原與讀寫分離。
 
 ---
 
@@ -51,7 +67,9 @@ aliases:
 
 ### 2. 遊戲伺服器維運攻防：負責監控與雙機聯測
 - **完整日記**：[[luanti-r5-monitoring-postmortem|第一次守伺服器就被同學圍攻：我的監控攻防日記]]、[[luanti-r5-monitoring-round-two|第二次守伺服器：告警響了 61 次，我學會看懂哪一聲最快]]
-- **在做什麼**：7 個人（用 `R1`～`R7` 分工）在 AWS 上架了一台 Luanti 遊戲伺服器互相攻防，擔任 **R5（監控）**。從零搭起 5 格戰情儀表板、在線人數自訂指標、遊戲日誌收集跟告警寄信，在第一波吃虧後緊急補綁通知，第二波攻擊時，有觸發的告警都成功送出通知，遊戲停機、備份被刪這類事件多在 1～3 分鐘內就收到；後續雙機聯測（`G4-A01`）完成 `20/20` 驗簽與 `13/13` 握手，並整理出 `7` 筆 CLI 逾時待改善項目。
+- **在做什麼**：7 個人（用 `R1`～`R7` 分工）在 AWS 上架了一台 Luanti 遊戲伺服器互相攻防，擔任 **R5（監控）**。
+
+  從零搭起 5 格戰情儀表板、在線人數自訂指標、遊戲日誌收集跟告警寄信，在第一波吃虧後緊急補綁通知，第二波攻擊時，有觸發的告警都成功送出通知，遊戲停機、備份被刪這類事件多在 1～3 分鐘內就收到；後續雙機聯測（`G4-A01`）完成 `20/20` 驗簽與 `13/13` 握手，並整理出 `7` 筆 CLI 逾時待改善項目。
 
 ### 3. VPC 封包闖關互動小遊戲（純前端）
 - **線上試玩**：[開啟 VPC 封包闖關小遊戲](./static/vpc-packet-game.html)（手機與電腦皆可直接操作）
@@ -101,6 +119,7 @@ aliases:
 - [[docker-container-practice|Docker 容器實作：從映像檔到 Compose]] — 整合 50 個容器動作與 CI/CD 交付：從映像檔拉取、Volume 資料保存、多階段建置瘦身到 Compose 多服務內網與自動推上 Docker Hub。
 - [[hands-on-devops-course-1-1-to-6-2|DevOps 手打實作全紀錄（1-1～6-2）：從 Git 版控、CI/CD 到小組 PR 與衝突解決]] — 從 1-1 到 6-2 共 104 個動作的練習紀錄，包含 YAML 排錯、敏感檔案補救與小組解衝突。
 - [[devops-blog-setup-and-git-walkthrough|從零建置 DevOps 部落格框架與 Git 上傳實戰紀錄]] — 怎麼把這個部落格從零架起來、推上 GitHub，並解掉 GitHub Pages 部署權限問題。
+- [[cua-driver-project-scoped-setup|Cua Driver 安裝與唯讀驗證：把桌面自動化限制在單一專案]] — 在 Windows 安裝桌面自動化驅動，只接上單一專案、不設開機啟動，並用唯讀指令確認連線正常。
 
 ### 關於我與筆記方法
 - [[about-me|關於我：雲端與 DevOps 學習筆記]] — 我的學習方向，以及用 Branch + PR 安全更新網站的練習紀錄。

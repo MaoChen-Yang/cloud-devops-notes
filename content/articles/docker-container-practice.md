@@ -14,7 +14,9 @@ aliases:
   - "Docker 容器實作"
 ---
 
-這份筆記把兩段容器實作（基礎指令 40 個動作、進階 Dockerfile 與 Compose 10 個動作，加上串接 GitHub Actions 自動推上 Docker Hub）整理成一條連貫的學習路徑。所有操作都在 GitHub Codespaces（練習倉庫 [MaoChen-Yang/docker-study-blog](https://github.com/MaoChen-Yang/docker-study-blog)）完成，從最基本的一行 `docker pull` 一路做到多服務編排與自動化交付。
+這份筆記把兩段容器實作（基礎指令 40 個動作、進階 Dockerfile 與 Compose 10 個動作，加上串接 GitHub Actions 自動推上 Docker Hub）整理成一條連貫的學習路徑。
+
+所有操作都在 GitHub Codespaces（練習倉庫 [MaoChen-Yang/docker-study-blog](https://github.com/MaoChen-Yang/docker-study-blog)）完成，從最基本的一行 `docker pull` 一路做到多服務編排與自動化交付。
 
 > **截圖說明**：文章內的截圖位置保留為 placeholder，後續補上遮蔽網址與環境資訊後的實測畫面。
 
@@ -90,7 +92,9 @@ docker run --name web -p 8080:80 -v "$PWD/site":/usr/share/nginx/html nginx
 ### 3. 從零手寫自訂 Nginx Dockerfile
 後半段實作進一步從零撰寫 `web/default.conf`（讓不帶 `.html` 的文章網址自動補副檔名，並開一個回傳 `200 "ok"` 的 `/healthz` 健康檢查端點）與 `web/Dockerfile`：
 - **單段 `cxcxc-web:v1`**：在建置期加入 `RUN nginx -t`，設定檔有語法錯誤就會在打包時提前攔截；同時驗證單靠 Nginx 只會把 `.md` 原文直接吐出來，不會自動轉成網頁。
-- **兩階段 `cxcxc-web:v2`**：第一段 `FROM node:22-slim AS build` 跑 `npm install` 與 `npx quartz build`，第二段 `FROM nginx:alpine` 透過 `COPY --from=build` 只搬走 `public/` 並保留 `RUN nginx -t`。實測 `/healthz` 回傳 `ok`，且瀏覽器打開不帶 `.html` 的文章路徑排版正常。
+- **兩階段 `cxcxc-web:v2`**：第一段 `FROM node:22-slim AS build` 跑 `npm install` 與 `npx quartz build`，第二段 `FROM nginx:alpine` 透過 `COPY --from=build` 只搬走 `public/` 並保留 `RUN nginx -t`。
+
+  實測 `/healthz` 回傳 `ok`，且瀏覽器打開不帶 `.html` 的文章路徑排版正常。
 
 > **[截圖 Placeholder]** 預留 `study-blog:v1` 與 `v2` 體積對比及 `cxcxc-web:v2` 通過 `nginx -t` 與 `/healthz` 驗證畫面（待補遮蔽後截圖）。
 

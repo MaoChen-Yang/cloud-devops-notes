@@ -2,7 +2,7 @@
 title: "Trivy 上線前資安檢查：映像檔、專案與 Dockerfile 三層掃描"
 description: "在 GitHub Codespaces 以 Trivy v0.77.0 對容器化網站執行 trivy image、trivy fs 與 trivy config 三層上線前掃描：將映像檔漏洞從 66 修至 0、移除誤進版控的 .env、補齊 HEALTHCHECK 與 .trivyignore 評估紀錄，並輸出三份正式報告檔交付。"
 date: 2026-12-28
-updated: 2026-12-28
+updated: 2027-01-01
 type: article
 tags:
   - security/analysis
@@ -15,7 +15,9 @@ aliases:
   - "Trivy 上線前資安檢查"
 ---
 
-容器映像檔能順利跑起來、網頁也打得開，不代表可以直接上線——裡面可能藏著已停止支援的舊作業系統套件、誤進版控的機密檔，或是缺少健康檢查的 Dockerfile 設定。這篇記錄在 GitHub Codespaces（練習環境 `cxcxc-security-lab`）透過開源資安掃描工具 **Trivy（`v0.77.0`）** 走完 18 個實作動作，完成映像檔、專案目錄與 Dockerfile 三層檢查與修復的過程。
+容器映像檔能順利跑起來、網頁也打得開，不代表可以直接上線——裡面可能藏著已停止支援的舊作業系統套件、誤進版控的機密檔，或是缺少健康檢查的 Dockerfile 設定。
+
+這篇記錄在 GitHub Codespaces（練習環境 `cxcxc-security-lab`）透過開源資安掃描工具 **Trivy（`v0.77.0`）** 走完 18 個實作動作，完成映像檔、專案目錄與 Dockerfile 三層檢查與修復的過程。
 
 > **範圍與截圖說明**：文中的截圖位置保留為 placeholder，後續補上遮蔽環境資訊後的實測畫面。另外，產出 **SBOM（Software Bill of Materials，軟體物料清單）** 屬於後續單元，目前尚未實作，因此不在本篇宣稱完成。
 
@@ -26,7 +28,9 @@ aliases:
 資安掃描工具本身也有供應鏈被替換的風險，因此在 Codespaces 安裝 Trivy 時明確釘選官方版本 `v0.77.0`，裝完立刻執行 `trivy --version` 驗證：
 
 ```bash
-curl -sfL https://raw.githubusercontent.com/aquasecurity/trivy/v0.77.0/contrib/install.sh | sudo sh -s -- -b /usr/local/bin v0.77.0
+curl -sfL \
+  https://raw.githubusercontent.com/aquasecurity/trivy/v0.77.0/contrib/install.sh \
+  | sudo sh -s -- -b /usr/local/bin v0.77.0
 trivy --version
 ```
 
@@ -52,7 +56,9 @@ trivy image --severity HIGH,CRITICAL cxcxc-web
 ### 2. 兩步歸零：換基底映像 ＋ 建置期升級套件
 追查 `web/Dockerfile` 發現，問題根源是第二段鎖死了過舊的 `nginx:1.24-alpine`：
 
-1. **更新基底映像檔（66 → 9）**：將第二段改為固定版號 `FROM nginx:1.30.9-alpine` 並重新 `docker compose build`。重掃後基底切換為 `alpine 3.24.4`，**CRITICAL 歸零**，僅剩 `busybox` 等 **9 個 HIGH**，且 `Fixed Version` 顯示 Alpine 官方已有修補版（至 AVD 頁面與 Alpine 安全追蹤站核對確認，只是上游 Nginx 映像檔尚未重建）。
+1. **更新基底映像檔（66 → 9）**：將第二段改為固定版號 `FROM nginx:1.30.9-alpine` 並重新 `docker compose build`。
+
+   重掃後基底切換為 `alpine 3.24.4`，**CRITICAL 歸零**，僅剩 `busybox` 等 **9 個 HIGH**，且 `Fixed Version` 顯示 Alpine 官方已有修補版（至 AVD 頁面與 Alpine 安全追蹤站核對確認，只是上游 Nginx 映像檔尚未重建）。
 2. **補上系統套件升級（9 → 0）**：在 `web/Dockerfile` 加上 `RUN apk upgrade --no-cache`（`--no-cache` 避免殘留套件快取撐大映像檔），重建後再跑完整 `trivy image cxcxc-web`，系統層漏洞正式降至 **0**。
 3. **功能回歸驗證**：執行 `docker compose up -d` 啟動網站，以 `curl http://127.0.0.1:8080/healthz` 確認回傳 `ok`，並從 `8080` 埠開啟瀏覽器確認首頁顯示正常。
 

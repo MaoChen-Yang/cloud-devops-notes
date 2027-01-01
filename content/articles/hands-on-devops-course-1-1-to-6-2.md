@@ -1,8 +1,8 @@
 ---
 title: "DevOps 手打實作全紀錄（1-1～6-2）：從 Git 版控、CI/CD 到小組 PR 與衝突解決"
-description: "記錄 2026-12-16 親手在 C:\\study-blog 與 MaoChen-Yang/study-blog（及小組倉庫 team-blog-directory）完成 DevOps 課程 1-1 至 6-2（動作 01～104）的完整實作歷程、排錯心得與核心觀念。"
+description: "記錄 2026-12-16 親手在 MaoChen-Yang/study-blog（及小組倉庫 team-blog-directory）完成 DevOps 課程 1-1 至 6-2（動作 01～104）的完整實作歷程、排錯心得與核心觀念。"
 date: 2026-12-16
-updated: 2026-12-16
+updated: 2027-01-01
 type: article
 tags:
   - devops/git
@@ -16,7 +16,7 @@ aliases:
   - "1-1到6-2手打紀錄"
 ---
 
-今天（2026-12-16）沿著課程指令講義，從零開始在獨立的本機資料夾 `C:\study-blog`（對應公開倉庫 [MaoChen-Yang/study-blog](https://github.com/MaoChen-Yang/study-blog)）與小組共用倉庫 [MaoChen-Yang/team-blog-directory](https://github.com/MaoChen-Yang/team-blog-directory)，親手打完 **1-1 到 6-2 全部 10 支影片、104 個動作**。
+今天（2026-12-16）沿著課程指令講義，從零開始在獨立的本機資料夾 `study-blog`（對應公開倉庫 [MaoChen-Yang/study-blog](https://github.com/MaoChen-Yang/study-blog)）與小組共用倉庫 [MaoChen-Yang/team-blog-directory](https://github.com/MaoChen-Yang/team-blog-directory)，親手打完 **1-1 到 6-2 全部 10 支影片、104 個動作**。
 
 這篇文章整理整個手打過程的關鍵里程碑、踩到的真實錯誤與排錯方式，以及實際操作過後真正內化的 DevOps 核心觀念。
 
@@ -85,7 +85,7 @@ aliases:
 
 ## 六、6-1 ～ 6-2：小組共用倉庫協作、PR 審查與手動解決合併衝突（動作 78～104）
 
-從單人部落格進階到團隊協作，於小組共用倉庫 [MaoChen-Yang/team-blog-directory](https://github.com/MaoChen-Yang/team-blog-directory)（本機 `C:\team-blog-directory`）完整演練：
+從單人部落格進階到團隊協作，於小組共用倉庫 [MaoChen-Yang/team-blog-directory](https://github.com/MaoChen-Yang/team-blog-directory)（本機資料夾同名）完整演練：
 
 1. **各自開分支、不直接改 `main`（6-1）**：
    - Clone 共用倉庫後開分支 `add-Eric`，在 `名錄.md` 新增自己的資料並提交 `61a3381 加入名錄:Eric`，推送發起 [PR #1](https://github.com/MaoChen-Yang/team-blog-directory/pull/1)。

@@ -51,3 +51,7 @@
 - **[PUBLISH]** 補上第四批實作截圖（階段 5）：`cisco-nat-acl-ipsec-vpn-lab`、`cisco-network-foundations`、`kali-wireshark-security-practice`、`linux-server-vmware-practice`；移除無可用截圖的 vMotion 預留位置；共 13 張圖，經作者核准。
 - **[PUBLISH]** 改版求職入口首頁 `content/index.md` 與 `content/articles/about-me.md`：補上姓名、求職方向、可到職時間、待補按鈕列、四項精選作品、技能與佐證表、其他作品與精簡版全站索引；更新原創 `quartz/static/og-image.png`（1200×630）與 `quartz/static/icon.png`（200×200）；在 `quartz.config.ts` 設定 `CrawlLinks({ prettyLinks: false })` 修正站內連結文字截斷；於 `quartz/styles/custom.scss` 新增按鈕列深淺色與手機版樣式。
 - **[PUBLISH]** 在 `content/index.md` 精選作品第 1 項「土石流即時監測系統」補上展示版監控台截圖 `content/assets/debris-flow-console-demo.png`（標註虛構站點與合成影像），並依 repo 事實微調角色與結果描述；維持未修改 `quartz/` 與其他作品，通過 `scripts/wiki-lint.ps1` 與 Quartz 建置驗證。
+
+## 2027-01-02
+
+- **[PUBLISH]** 更新 `content/assets/debris-flow-console-demo.png`，改為新版監控台的展示版截圖（虛構站點與合成影像），文字與連結不變。

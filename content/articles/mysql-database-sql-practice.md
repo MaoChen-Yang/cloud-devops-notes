@@ -2,7 +2,7 @@
 title: "MySQL 資料庫設計與 SQL 實作"
 description: "系統化整理關聯式資料庫正規化、主鍵與外來鍵約束、SQL 四大分類（DDL／DML／DQL／DCL）、JOIN 與分組統計、B-Tree 索引效能調校、交易 ACID 特性與邏輯備份觀念。"
 date: 2026-12-28
-updated: 2026-12-31
+updated: 2027-01-01
 type: article
 tags:
   - database/mysql
@@ -15,7 +15,7 @@ aliases:
 
 無論後端跑在傳統主機、Docker 容器還是 Kubernetes 叢集，只要系統有狀態資料，幾乎都離不開關聯式資料庫。這篇整理 MySQL 資料庫設計與 SQL 實作的核心觀念：從拆表正規化、鍵值約束、增刪改查、JOIN 與索引，一路到交易保護（ACID）與備份策略；下文所有資料表與 SQL 皆以自行設計的「雲端主機維運紀錄」情境作為示範。
 
-> **截圖說明**：文章內的截圖位置保留為 placeholder，後續補上遮蔽環境資訊後的實測畫面。
+> **截圖說明**：文中終端機畫面由測試環境的實際輸出排版而成，資料皆為測試資料。
 
 ---
 
@@ -153,7 +153,13 @@ COMMIT;
 ### 備份與還原習慣
 MySQL 常見的邏輯備份工具是 `mysqldump`，能將資料庫結構與資料匯出成可讀的 `.sql` 腳本（InnoDB 表格搭配 `--single-transaction` 可在不鎖表的情況下取得一致性快照）；正式環境還需結合定時排程、異地存放與定期演練還原，才能確認備份檔真的救得回來。
 
-> **[截圖 Placeholder]** 預留 MySQL CLI／Workbench 執行 `EXPLAIN` 索引分析與 `mysqldump` 備份驗證畫面（待補遮蔽後截圖）。
+用前面的資料表放進 20 萬筆測試告警，在 MySQL 8.0 比較加索引前後的 `EXPLAIN`。`type` 從 `ALL` 變成 `range`，預估掃描列數從約 20 萬降到約 4 千：
+
+![[mysql-explain-index.png|加索引前 EXPLAIN 為全表掃描，加索引後改用 idx_raised_at 範圍掃描]]
+
+用 `mysqldump` 備份，還原到另一個資料庫後核對筆數：
+
+![[mysql-dump-restore.png|mysqldump 完成後還原，兩個資料庫的 alerts 皆為 200000 筆]]
 
 ---
 

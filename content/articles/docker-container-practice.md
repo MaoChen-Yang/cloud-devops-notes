@@ -2,7 +2,7 @@
 title: "Docker 容器實作：從映像檔到 Compose"
 description: "整合 50 個容器實作動作與自動化交付練習：從拉取映像檔、容器生命週期與 Volume 資料保存，一路走到多階段 Dockerfile 瘦身、Compose 多服務內網溝通與 GitHub Actions 自動推送 Docker Hub。"
 date: 2026-12-28
-updated: 2026-12-28
+updated: 2027-01-01
 type: article
 tags:
   - devops/docker
@@ -126,6 +126,8 @@ docker run --name web -p 8080:80 -v "$PWD/site":/usr/share/nginx/html nginx
 - 透過 `docker login` 登入 Docker Hub 後，執行 `docker tag study-blog:v2 ymc0/study-blog:v2` 掛上帳號與倉庫前綴（兩者指向同一個 Image ID，不會多佔空間）。
 - 執行 `docker push ymc0/study-blog:v2` 上傳分層至公開倉庫 [ymc0/study-blog](https://hub.docker.com/r/ymc0/study-blog)。
 - 練習完立刻執行 `docker logout`，清掉雲端開發機上的登入憑證。
+
+> **未附證據**：動作 32 是請同事用一行指令拉取並執行 `v2`，這一步沒有留下實測紀錄，因此不列為已驗證。後面 CI/CD 段落的拉取測試，是在自己的 Codespace 執行 `latest` 標籤，不能替代同事端的驗證。
 
 ### 2. 串接 GitHub Actions 自動建置並推送
 為了讓每次推送程式碼到 `main` 都自動產出新版映像檔，在 Docker Hub 申請具備讀寫權限的專用 Access Token，存進 GitHub 倉庫的 Actions Secrets（`DOCKERHUB_USERNAME` 與 `DOCKERHUB_TOKEN`），絕不把憑證寫進程式碼。

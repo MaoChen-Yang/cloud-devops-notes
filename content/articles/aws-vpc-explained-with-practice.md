@@ -2,7 +2,7 @@
 title: "看懂 AWS VPC：用社區門禁拆解子網路、路由表、IGW、NAT 與安全群組"
 description: "用封閉社區與門禁比喻拆解 AWS VPC、子網路、路由表、IGW、NAT Gateway 與安全群組的分工，結合 AWS 十章實作與 Luanti 安全群組攻防經驗，並附互動式 VPC 封包闖關小遊戲。"
 date: 2026-12-30
-updated: 2026-12-30
+updated: 2026-12-31
 type: article
 tags:
   - aws/architecture

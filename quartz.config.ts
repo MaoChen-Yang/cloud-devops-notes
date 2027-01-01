@@ -65,7 +65,7 @@ const config: QuartzConfig = {
       }),
       Plugin.ObsidianFlavoredMarkdown({ enableInHtmlEmbed: false }),
       Plugin.GitHubFlavoredMarkdown(),
-      // Quartz 的 collapseByDefault 為全站共用設定，開啟後手機與平板開啟文章不會被長目錄蓋滿首屏
+      // Quartz 的 collapseByDefault 為全站共用設定，讓手機與平板的文章開頭目錄預設收合；桌機右側欄在 quartz.layout.ts 改回展開
       Plugin.TableOfContents({ collapseByDefault: true }),
       Plugin.CrawlLinks({ markdownLinkResolution: "shortest" }),
       Plugin.Description(),

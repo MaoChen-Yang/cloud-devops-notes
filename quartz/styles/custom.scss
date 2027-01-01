@@ -57,7 +57,7 @@ button.toc-header:focus-visible,
   border-radius: 4px;
 }
 
-// ---------- 2. 響應式目錄切換（1200px 以上右側欄；1200px 以下文章開頭可收合） ----------
+// ---------- 2. 響應式目錄切換（超過 1200px 用右側欄；1200px 以下用文章開頭的可收合目錄） ----------
 
 .page-header .toc {
   display: none;
@@ -67,7 +67,7 @@ button.toc-header:focus-visible,
   display: flex;
 }
 
-@media all and (max-width: 1199.98px) {
+@media all and (max-width: 1200px) {
   .sidebar.right > .toc {
     display: none;
   }
@@ -146,11 +146,11 @@ article li + li {
 
 // 確保 Grid 欄位在平板與手機不因寬表格或長程式碼被撐開
 .page > #quartz-body {
-  @media all and (max-width: 799.98px) {
+  @media all and (max-width: 800px) {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  @media all and (min-width: 800px) and (max-width: 1199.98px) {
+  @media all and (min-width: 800.02px) and (max-width: 1200px) {
     grid-template-columns: 320px minmax(0, 1fr);
   }
 

@@ -38,4 +38,4 @@
 
 ## 2027-01-01
 
-- **[LINT]** 改善全站可讀性（階段 1）：調整 `quartz.config.ts` 深淺色票與 Shiki 語法主題（`github-light-high-contrast`／`github-dark-default`）並啟用 `TableOfContents({ collapseByDefault: true })`，於 `quartz.layout.ts` 的 `beforeBody` 加入條件式可收合目錄（排除首頁與無標題頁面），並於 `quartz/styles/custom.scss` 補齊對比度、1200px 響應式目錄切換、中文 1.8 倍行距與約 40 字欄寬、程式碼區塊／表格留白與橫向捲動、手機版破版與長字換行修正；通過本機建置、`tsc --noEmit`、`wiki-lint.ps1`、單元測試及無頭瀏覽器六斷點／深淺色量測。
+- **[LINT]** 改善全站可讀性（階段 1）：調整 `quartz.config.ts` 深淺色票與 Shiki 語法主題（`github-light-high-contrast`／`github-dark-default`）並啟用 `TableOfContents({ collapseByDefault: true })`，於 `quartz.layout.ts` 的 `beforeBody` 加入條件式可收合目錄（排除首頁與無標題頁面），桌機右側欄目錄維持展開，並於 `quartz/styles/custom.scss` 補齊對比度、1200px 響應式目錄切換、中文 1.8 倍行距與約 40 字欄寬、程式碼區塊／表格留白與橫向捲動、手機版破版與長字換行修正；通過本機建置、`tsc --noEmit`、`wiki-lint.ps1`、單元測試及無頭瀏覽器六斷點／深淺色量測。

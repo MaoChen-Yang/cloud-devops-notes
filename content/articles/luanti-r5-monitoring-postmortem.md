@@ -19,7 +19,7 @@ aliases:
 
 我在這場演練裡擔任 **R5（監控）**。說白話一點，我的工作就是當整組的「眼睛跟警報器」——伺服器一被動手腳，我要第一個看見異常、讓告警信馬上寄到大家信箱，還要留下足夠的紀錄讓組員查得出兇手做了什麼。
 
-> **隱私提醒**：這篇只記錄我實際做過的架構、數字跟排錯過程。所有組員都用角色代號 `R1`～`R7` 稱呼，不放任何真名、Email、AWS 帳號 ID、真實 IP 或內部通訊細節；截圖位置也先留 placeholder，等後續整理遮蔽完再補上。
+> **隱私提醒**：這篇只記錄我實際做過的架構、數字跟排錯過程。所有組員都用角色代號 `R1`～`R7` 稱呼，不放任何真名、Email、AWS 帳號 ID、真實 IP 或內部通訊細節；截圖也已裁切或遮蔽相關資訊，雙機聯測的截圖先留 placeholder。
 
 ---
 
@@ -65,7 +65,9 @@ AWS 從外面只看得到虛擬機的 CPU 跟網路流量，**看不到作業系
 4. **在線人數折線圖**：1 分鐘週期最大值。
 5. **玩家進出紀錄表**：用日誌搜尋引擎（Logs Insights）直接篩出最新 20 筆 `List of players:` 紀錄。
 
-> **[截圖 Placeholder]** 此處預留 **CloudWatch 5 格儀表板（`luanti-g4-overview`）** 總覽截圖（公開前請確認已遮蔽 AWS 帳號 ID、主機真實 ID 與任何識別資訊）。
+上場前的儀表板，時間範圍為 3 天（玩家名稱與連線資訊已遮蔽）：
+
+![[luanti-dashboard-overview.png|luanti-g4-overview 儀表板，包含 CPU、記憶體、硬碟、在線人數與玩家進出紀錄]]
 
 ---
 
@@ -88,7 +90,11 @@ AWS 從外面只看得到虛擬機的 CPU 跟網路流量，**看不到作業系
 
 至於另一波灌記憶體的測試，當時記憶體峰值大約衝到 **44%～47.5%**，離我設的 80% 連續 5 分鐘門檻還很遠，所以高記憶體告警沒有觸發，這點算符合預期。
 
-> **[截圖 Placeholder]** 此處預留 **第一波告警歷程（`luanti-g4-ec2-status-check-failed` 於 14:15:49 觸發 ALARM、14:18:49 恢復 OK）** 截圖（公開前請遮蔽帳號 ID 與收件 Email）。
+`luanti-g4-ec2-status-check-failed` 的狀態變化與歷程，`14:15:49` 觸發、`14:18:49` 恢復：
+
+![[luanti-status-check-chart.png|狀態檢查告警時間軸，下午 2 點 15 分後出現一段警示中]]
+
+![[luanti-status-check-history.png|告警歷程記錄，列出觸發、執行通知動作與恢復的時間]]
 
 ---
 
@@ -103,7 +109,13 @@ AWS 從外面只看得到虛擬機的 CPU 跟網路流量，**看不到作業系
    - `luanti-g4-game-shutdown`（原本未綁 SNS）
 2. **順手巡檢 SNS 訂閱狀態**：一查發現有 5 位組員已經是 `Confirmed`（確認完成），但有 1 位因為原始確認信超過 72 小時逾期失效，我馬上幫他重新建了一次訂閱並提醒去點確認連結。
 
-> **[截圖 Placeholder]** 此處預留 **中場補綁 SNS 後的 CloudWatch 告警清單與訂閱狀態** 截圖（公開前請遮蔽 Topic ARN、帳號 ID 與組員 Email）。
+補綁後的告警清單，上面 4 支都顯示「動作已啟用」；`luanti-g4-r6-udp-warning` 與 `luanti-g4-docker-running` 仍是「無動作」：
+
+![[luanti-alarm-list.png|CloudWatch 告警清單共 9 支，狀態皆為好]]
+
+SNS 訂閱狀態，5 筆已確認、1 筆待確認：
+
+![[luanti-sns-subscriptions.png|SNS 訂閱清單，5 筆已確認、1 筆待定確認，信箱已遮蔽]]
 
 ---
 
@@ -125,7 +137,21 @@ AWS 從外面只看得到虛擬機的 CPU 跟網路流量，**看不到作業系
 
 另外，負責安全稽核的 `R6` 也在這段時間攔到 **5 輪**異常的 SSM 指令事件並介入排查。整個團隊終於從「靠猜」變成「看告警分頭處理」。
 
-> **[截圖 Placeholder]** 此處預留 **第二波告警歷程（`luanti-g4-game-shutdown`、`luanti-g4-backup-delete`）與通知信驗證** 截圖（公開前務必遮蔽 ARN、收件 Email 與 AWS 帳號 ID）。
+`luanti-g4-game-shutdown` 在這段時間的 5 次觸發，以及最近幾筆歷程：
+
+![[luanti-game-shutdown-chart.png|遊戲關閉告警時間軸，出現 5 段警示中]]
+
+![[luanti-game-shutdown-history.png|遊戲關閉告警的歷程記錄，觸發後成功執行 SNS 通知動作]]
+
+`luanti-g4-backup-delete` 同樣觸發 5 次，最近幾筆歷程也看得到 SNS 通知動作執行成功：
+
+![[luanti-backup-delete-chart.png|備份刪除告警時間軸，出現 5 段警示中]]
+
+![[luanti-backup-delete-history.png|備份刪除告警的歷程記錄，觸發後成功執行 SNS 通知動作]]
+
+同一時段的儀表板，記憶體始終遠低於 80% 警戒線：
+
+![[luanti-wave2-dashboard.png|第二波期間的 CPU、記憶體、硬碟與在線人數曲線]]
 
 ---
 

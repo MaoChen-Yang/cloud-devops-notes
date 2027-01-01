@@ -46,7 +46,7 @@ aliases:
 
 - **情境**：7 人團隊在 AWS 維運遊戲伺服器，2026-12-31 演練由其他三組輪流進攻。
 - **角色**：R5，負責監控、判讀與通報。
-- **結果**：21 支告警中 11 支觸發、共 61 次，收工時全部回到 `OK`；8 次停機有 5 次是 R5 的紀錄最早，都在 1 秒內；賽後查出一支「該響卻沒響」的告警，原因是缺少 Metric Filter。
+- **結果**：21 支告警中 11 支觸發、共 61 次，收工時全部回到 `OK`；8 次停機有 5 次是 R5 的紀錄最早，都在動手後 1 秒內（以紀錄時間計）；賽後查出一支「該響卻沒響」的告警，原因是缺少 Metric Filter。
 - **連結**：[[luanti-r5-monitoring-round-two|第二次守伺服器：告警響了 61 次，我學會看懂哪一聲最快]]｜延伸閱讀：[[luanti-r5-monitoring-postmortem|第一次守伺服器就被同學圍攻：我的監控攻防日記]]
 
 ### 3. Amazon RDS for PostgreSQL（課程實驗環境）
@@ -73,9 +73,9 @@ aliases:
 | 監控 | CloudWatch Agent／儀表板／SNS 告警、EventBridge、S3 事件與 Prometheus 指標告警 | [[luanti-r5-monitoring-round-two\|Luanti 第二次復盤]]、[[luanti-r5-monitoring-postmortem\|第一次復盤]]、[[prometheus-monitoring-practice\|Prometheus 實作]] |
 | CI/CD 與 Git | 分支、PR、解衝突，以及 GitHub Actions 自動測試、建置與發佈 Pages／映像檔 | [[hands-on-devops-course-1-1-to-6-2\|DevOps 1-1～6-2]]、[[devops-blog-setup-and-git-walkthrough\|部落格建站與 Git]] |
 | 容器與 Kubernetes | Dockerfile 多階段建置瘦身、Compose 串多服務；Vagrant 三節點 K8s 與 WordPress 部署 | [[docker-container-practice\|Docker 與 Compose]]、[[kubernetes-cluster-setup\|K8s 叢集建置]]、[[kubernetes-wordpress-deployment\|K8s WordPress 部署]] |
-| 資安 | Trivy 三層掃描（SBOM 尚未實作）、誤傳 `.env` 補救、Wireshark 封包判讀與 ACL／SSH | [[trivy-prelaunch-security-scan\|Trivy 三層掃描]]、[[kali-wireshark-security-practice\|Kali 與 Wireshark]] |
+| 資安 | Trivy 三層掃描（SBOM 尚未實作）、誤傳 `.env` 補救、Wireshark 封包判讀 | [[trivy-prelaunch-security-scan\|Trivy 三層掃描]]、[[kali-wireshark-security-practice\|Kali 與 Wireshark]] |
 | 網路 | Cisco IOS、VLAN、Trunk、單臂路由、靜態／OSPFv2 路由、NAT 與 Site-to-Site IPSec VPN | [[cisco-network-foundations\|Cisco 網路基礎]]、[[cisco-nat-acl-ipsec-vpn-lab\|NAT、ACL 與 IPSec VPN]] |
-| Linux 與虛擬化 | Ubuntu 服務部署（pfSense、DHCP、DNS、Nginx、fail2ban）與 vSphere 巢狀虛擬化 | [[linux-server-vmware-practice\|Linux Server 與 VMware]] |
+| Linux 與虛擬化 | pfSense 防火牆、Ubuntu 網路服務（DHCP、DNS、Nginx、fail2ban）與 vSphere 巢狀虛擬化 | [[linux-server-vmware-practice\|Linux Server 與 VMware]] |
 | 資料庫 | MySQL 正規化與索引調校、RDS PostgreSQL 實作；容器 PostgreSQL 完成單元一至四 | [[mysql-database-sql-practice\|MySQL 與 SQL]]、[[postgresql-operations-practice\|PostgreSQL 單元一至四]]、[[aws-rds-postgresql-practice\|RDS 實作]] |
 
 ---

@@ -54,14 +54,6 @@ aliases:
   - **容器、Kubernetes 與 CI/CD**：[[docker-container-practice|Docker 與 Compose]]、[[kubernetes-cluster-setup|三節點 Kubernetes 叢集建置]]、[[hands-on-devops-course-1-1-to-6-2|Git 與 CI/CD 實作]]
   - **資安與網路**：[[trivy-prelaunch-security-scan|Trivy 上線前掃描]]（SBOM 尚未實作）、[[cisco-nat-acl-ipsec-vpn-lab|Cisco NAT、ACL 與 IPSec VPN]]
 
-## 聯絡與履歷
-
-<!-- TODO: 補上公開聯絡方式 -->
-
-- **聯絡方式**：待補
-<!-- TODO: 補上公開履歷連結 -->
-- **履歷**：待補
-
 ## 相關閱讀
 
 - [[welcome-to-llm-wiki|開始使用 Obsidian + LLM Wiki + Quartz 部落格]]

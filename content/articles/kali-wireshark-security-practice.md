@@ -2,7 +2,7 @@
 title: "Kali Linux 與 Wireshark 封包分析"
 description: "整理授權實驗環境中的網路協定基礎、資訊蒐集與弱點掃描觀念、Wireshark 顯示過濾器與 ARP／ICMP／DNS／UDP／FTP／HTTP 封包判讀，以及對應的企業與個人資安防護策略。"
 date: 2026-12-28
-updated: 2026-12-28
+updated: 2027-01-01
 type: article
 tags:
   - security/analysis
@@ -16,7 +16,7 @@ aliases:
 
 想做好系統防護，只會開防火牆還不夠，還得看得懂網路線上實際跑了什麼封包、知道服務暴露了哪些面，以及出事時怎麼從流量裡找出蛛絲馬跡。這篇從網路模型基礎出發，整理在授權實驗環境中練習過的資訊蒐集觀念、弱點掃描工具、Wireshark 封包判讀（ARP、ICMP、DNS、UDP、FTP、HTTP），以及對應的防禦作法。
 
-> **安全與截圖說明**：所有檢測練習皆限於隔離的授權實驗環境；本文聚焦於原理、判讀與防禦，不提供可直接套用的入侵、後門、暴力破解或中間人攻擊步驟，亦不公開任何實際目標、帳號、密碼或原始封包內容。截圖位置保留為 placeholder，待補遮蔽後畫面。
+> **安全與截圖說明**：所有檢測練習皆限於隔離的授權實驗環境；本文聚焦於原理、判讀與防禦，不提供可直接套用的入侵、後門、暴力破解或中間人攻擊步驟，亦不公開任何實際目標、帳號、密碼或原始封包內容。截圖中的封包取自自己的實驗環境，本機位址已遮蔽。
 
 ---
 
@@ -54,7 +54,21 @@ aliases:
 - **HTTP（TCP 80）**：觀察請求方法（`GET`、`POST` 等）、Host／User-Agent 標頭與狀態碼分類（`2xx` 成功、`3xx` 轉址、`4xx` 用戶端錯誤、`5xx` 伺服器錯誤）。
 - **實務啟示**：透過 Wireshark 檢視傳統 FTP 與 HTTP 封包最直接的體會，就是**明文傳輸在區網或中繼節點毫無隱私可言**，正式環境務必改用 **SFTP／FTPS** 與 **HTTPS（TLS 加密）**。
 
-> **[截圖 Placeholder]** 預留 Wireshark Display Filter 篩選 ARP／DNS 與檢視 HTTP 標頭分層的畫面（待補遮蔽後截圖）。
+用 `arp` 篩選，`192.168.122.99` 不存在，所以只有重複的詢問、沒有回應：
+
+![[wireshark-arp.png|Wireshark 以 arp 篩選，詢問不存在主機的 ARP 封包沒有收到回應]]
+
+用 `dns or icmp` 篩選，先查詢網域，再 `ping` 查到的位址：
+
+![[wireshark-dns-icmp.png|Wireshark 以 dns or icmp 篩選，顯示 DNS 查詢、回應與 ping 往返封包]]
+
+查詢不存在的名稱，回應為 `No such name`（`NXDOMAIN`）：
+
+![[wireshark-dns-nxdomain.png|Wireshark 顯示 DNS 回應 No such name]]
+
+HTTP 請求的分層，右側可以直接讀到明文的標頭內容：
+
+![[wireshark-http-plaintext.png|Wireshark 顯示 HTTP GET 請求的各層協定與明文內容]]
 
 ---
 
@@ -87,7 +101,9 @@ aliases:
 | **DNS 與連線隱私外洩** | 明文 DNS 查詢與未加密連線可能暴露存取紀錄 | 啟用 **DoT（DNS over TLS）** 或 **DoH（DNS over HTTPS）**，公用網路搭配可信賴的加密通道 |
 | **縱深防禦與事後追查** | 單一防護被繞過時需要能即時發現與追查根因 | 結合防火牆、IDS／IPS、WAF、端點防護與集中日誌（SIEM），並透過雜湊比對與沙盒機制分析可疑檔案 |
 
-> **[截圖 Placeholder]** 預留授權實驗環境中弱點掃描報告摘要與 Wireshark 異常流量檢查畫面（待補遮蔽後截圖）。
+在自己的虛擬機之間做連接埠掃描，用 `tcp.flags.syn == 1 && tcp.flags.ack == 0` 篩選。同一來源在極短時間內對大量不同埠送出 `SYN`，就是典型的掃描特徵：
+
+![[wireshark-syn-scan.png|Wireshark 顯示同一來源對多個連接埠連續送出 SYN 封包]]
 
 ---
 

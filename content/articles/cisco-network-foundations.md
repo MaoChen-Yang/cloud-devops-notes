@@ -16,7 +16,7 @@ aliases:
 
 雲端上的 VPC、子網路與路由表，背後其實都源自傳統企業網路的二層交換與三層路由觀念。這篇把 Cisco 網路基礎實作從設備登入一路串到動態路由：涵蓋 IOS 操作模式、L2 Switch、VLAN 與 Trunk、Inter-VLAN Routing、靜態路由與 OSPF，所有設定範例皆改以通用網段與設備名稱呈現。
 
-> **截圖說明**：文章內的截圖位置保留為 placeholder，後續補上遮蔽環境資訊後的實測畫面。
+> **截圖說明**：文中截圖來自 Packet Tracer 實驗環境，位址皆為實驗用。
 
 ---
 
@@ -112,7 +112,11 @@ RouterA(config-subif)# ip address 192.168.99.254 255.255.255.0
 
 在子介面上必須先設定 `encapsulation dot1Q <vlan-id>`，IOS 才允許指定 IP；設定完成後，以 `show ip interface brief` 確認各子介面皆為 `up/up`，並從不同 VLAN 主機（確認已設正確 Gateway）互 `ping` 驗證跨網段連通。
 
-> **[截圖 Placeholder]** 預留 `show vlan brief`、`show interfaces trunk` 與單臂路由跨 VLAN `ping` 驗證畫面（待補遮蔽後截圖）。
+實驗中的幹道狀態，以及單臂路由各子介面（實驗的 VLAN 編號與上面的範例不同）：
+
+![[cisco-interfaces-trunk.png|show interfaces trunk 顯示兩個幹道埠使用 802.1q，允許 VLAN 12、13 與 99 通過]]
+
+![[cisco-subinterfaces-brief.png|show ip interface brief 顯示各子介面皆為 up]]
 
 ---
 
@@ -169,7 +173,9 @@ RouterA(config-router)# no passive-interface g0/1
 - `show ip ospf database` 與 `show ip route`：確認 LSDB 同步且路由表出現 `O` 路由條目。
 - **鄰居建不起來時的排查清單**：確認兩端 **Area ID、子網路遮罩、Hello／Dead Timer、認證設定** 完全一致，且 **Router ID 與介面 IP 不可重複**；若開了 `debug ip ospf adj` 除錯，查完務必用 `undebug all` 關閉以免拖垮 CPU。
 
-> **[截圖 Placeholder]** 預留 `show ip ospf neighbor`（`FULL` 狀態）與 `show ip route`（含 `C`、`S*`、`O` 條目）驗證畫面（待補遮蔽後截圖）。
+實驗路由器的路由表，同時看得到直連（`C`）、靜態（`S`）、OSPF（`O`、`O IA`）與 OSPF 帶入的預設路由（`O*E2`）：
+
+![[cisco-ospf-route.png|show ip route 列出直連、靜態與 OSPF 路由條目]]
 
 ---
 

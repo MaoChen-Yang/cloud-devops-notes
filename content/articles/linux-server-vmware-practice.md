@@ -17,7 +17,7 @@ aliases:
 
 公有雲上的託管服務用起來很方便，但把地端常見的企業服務親手從零架一遍，才會真正理解每一層在解決什麼問題。這篇把 **Ubuntu 24.04 LTS 網路服務架構** 與 **VMware vSphere 虛擬化資料中心** 兩套地端實作整合成一份筆記；所有實驗網段、主機名稱、帳號與密碼皆改以通用範例呈現。
 
-> **截圖說明**：文章內的截圖位置保留為 placeholder，後續補上遮蔽環境資訊後的實測畫面。
+> **截圖說明**：文中截圖為實測畫面，網址列等環境資訊已裁切。
 
 ---
 
@@ -48,7 +48,9 @@ aliases:
 - **LibreNMS 網路與資源監控**：在 Ubuntu 部署 LibreNMS（整合 Web、資料庫、PHP 與 SNMP），透過 **SNMP（簡易網路管理協定）** 定期輪詢各節點的 CPU、記憶體、介面流量與服務存活，解決人工巡檢無法即時發現異常的盲點。
 - **Webmin／Usermin 與 Clonezilla（再生龍）**：以 Webmin／Usermin 提供瀏覽器圖形化管理介面輔助系統日常維運；災難復原層面則區分「檔案層級備份」與「整機映像檔備份」，實作以 **Clonezilla** 製作系統映像檔，確保主機硬碟損毀時可快速整機還原。
 
-> **[截圖 Placeholder]** 預留 pfSense 規則、Nginx／fail2ban 狀態與 LibreNMS 監控儀表板畫面（待補遮蔽後截圖）。
+pfSense 的 LAN 規則，封鎖規則排在預設放行之前，由上往下比對：
+
+![[pfsense-lan-rules.png|pfSense LAN 防火牆規則，封鎖 GameGroup 的規則位於預設放行規則之前]]
 
 ---
 
@@ -77,8 +79,6 @@ ESXi 透過 **vSwitch（虛擬交換器）** 把實體網卡資源切分給上�
 - **vMotion（零停機即時遷移）**：實作三種移轉模式——**Storage vMotion**（線上把虛擬機磁碟從本機搬進共享 Datastore）、**Compute vMotion**（線上把運行中的虛擬機從 `esxi-01` 搬到 `esxi-02`，服務不中斷）、以及同時變更運算主機與儲存區的雙重移轉。
 - **vSphere HA（High Availability，高可用性）**：將多台 ESXi 組成叢集並開啟 HA；當某台 ESXi 異常斷電時，叢集會偵測心跳消失，自動在健康主機上重新啟動受影響的虛擬機。
 - **vSphere FT（Fault Tolerance，容錯）**：透過專用 FT Logging 網路在另一台主機即時維持一台同步的影子虛擬機（Shadow VM），當主機硬體突然故障時無縫接管、不掉連線。
-
-> **[截圖 Placeholder]** 預留 vCenter 掛載 iSCSI 共用 Datastore 與執行 Compute／Storage vMotion 的操作畫面（待補遮蔽後截圖）。
 
 ---
 

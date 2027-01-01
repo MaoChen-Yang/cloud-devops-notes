@@ -19,7 +19,7 @@ aliases:
 
 這份筆記記錄透過 GitHub Codespaces（練習倉庫 [MaoChen-Yang/cxcxc-monitoring-lab](https://github.com/MaoChen-Yang/cxcxc-monitoring-lab)）搭配 Docker Compose，從零把 **Nginx → Exporter → Prometheus → 告警規則** 整條監控鏈路串起來的 29 個實作步驟，以及操作時遇到的插曲與如實收尾狀況。
 
-> **截圖說明**：文章內的截圖位置保留為 placeholder，後續補上遮蔽網址與環境資訊後的實測畫面。
+> **截圖說明**：文中截圖為實測畫面，帳號與環境資訊已裁切或遮蔽。
 
 ---
 
@@ -33,7 +33,11 @@ aliases:
 
 執行 `docker compose up -d` 啟動 `cxcxc-web`，再補上 `docker compose ps` 確認狀態為 `Up`、連接埠映射為 `8080->80/tcp`，最後透過瀏覽器實際打開 `8080` 確認頁面正常顯示。
 
-> **[截圖 Placeholder]** 預留 `docker compose up -d`、`docker compose ps` 與 `8080` 網頁開啟畫面（待補遮蔽後截圖）。
+啟動 `cxcxc-web` 並確認狀態，再打開 `8080` 網頁：
+
+![[prometheus-compose-up-ps.png|docker compose up -d 後以 docker compose ps 確認 cxcxc-web 狀態為 Up]]
+
+![[prometheus-web-8080.png|8080 埠開啟的 cxcxc-web 網頁]]
 
 ---
 
@@ -64,7 +68,15 @@ server {
 - **`nginx_up`**（**Gauge 儀表型**，可上可下的即時狀態）：`1` 代表正常抓到，`0` 代表網站異常或無法連線。
 - **`nginx_http_requests_total`**（**Counter 計數器型**，只增不減的累計值）：實測一開始為 `9`，切回 `8080` 重新整理幾次後再看 `9113/metrics`，數字上升到 `16`，`nginx_up` 維持 `1`。
 
-> **[截圖 Placeholder]** 預留 `8081/stub_status` 原始輸出與 `9113/metrics` 重整前後對照畫面（待補遮蔽後截圖）。
+`8081/stub_status` 的原始輸出：
+
+![[prometheus-stub-status.png|stub_status 顯示目前連線數與累計請求數]]
+
+`9113/metrics` 重新整理前後，`nginx_http_requests_total` 從 `9` 變成 `16`：
+
+![[prometheus-metrics-before.png|nginx_http_requests_total 為 9，nginx_up 為 1]]
+
+![[prometheus-metrics-after.png|nginx_http_requests_total 上升到 16，nginx_up 維持 1]]
 
 ---
 
@@ -95,7 +107,7 @@ scrape_configs:
 
 跑起三個服務後，打開 `9090` 進入 Prometheus 網頁的 **Status → Target health**，確認 `cxcxc-web` 顯示 **`1 / 1 up`**、State 為 **`UP`**（最近一次抓取耗時約 `1ms`）。
 
-> **[截圖 Placeholder]** 預留 Prometheus `Status → Target health` 顯示 `1 / 1 up` 的畫面（待補遮蔽後截圖）。
+![[prometheus-target-health.png|Prometheus Target health 頁面顯示 cxcxc-web 1 / 1 up，State 為 UP]]
 
 ---
 
@@ -116,7 +128,7 @@ scrape_configs:
 
 把 `Graph` 的時間區間切到 `15m`，切去 `8080` 連續重新整理約 15～20 次再回來執行查詢，折線立刻從 `0.20` 往上跳到約 **`0.56`**，停手約 1 分鐘後又自然落回 `0.20`。
 
-> **[截圖 Placeholder]** 預留 `rate(nginx_http_requests_total[1m])` 在 `15m` 視窗中從 `0.20` 跳升至 `0.56` 再回落的 `Graph` 截圖（待補遮蔽後截圖）。
+![[prometheus-rate-graph.png|rate 查詢的折線圖從 0.20 跳升到約 0.56 後回落]]
 
 ---
 
@@ -176,7 +188,19 @@ while true; do curl -s -o /dev/null localhost:8080; done
 
 不過當時**沒有再等滿 1 分鐘讓 `CxcxcTrafficSpike` 自動解除回到 `INACTIVE`，就直接執行 `docker compose down` 關閉並清除三個容器與 `cxcxc_default` 網路**。因此這條規則的自動解除畫面並未實際截圖驗證，這裡如實記錄，不補造未完成的結果。
 
-> **[截圖 Placeholder]** 預留 `CxcxcWebDown` 的 `PENDING → FIRING → INACTIVE` 狀態與 `CxcxcTrafficSpike` 衝破 `109 RPS` 亮紅燈畫面（待補遮蔽後截圖）。
+`CxcxcWebDown` 依序經過 `PENDING`、`FIRING`，服務恢復後回到 `INACTIVE`：
+
+![[prometheus-webdown-pending.png|CxcxcWebDown 告警狀態為 PENDING]]
+
+![[prometheus-webdown-firing.png|CxcxcWebDown 告警狀態轉為 FIRING]]
+
+![[prometheus-webdown-inactive.png|CxcxcWebDown 告警狀態回到 INACTIVE]]
+
+`CxcxcTrafficSpike` 亮起 `FIRING`，以及流量衝到約 `109 RPS` 的曲線：
+
+![[prometheus-spike-firing.png|CxcxcTrafficSpike 告警狀態為 FIRING，數值約 80.7]]
+
+![[prometheus-spike-graph.png|rate 曲線最高約 109，尾端開始回落]]
 
 ---
 

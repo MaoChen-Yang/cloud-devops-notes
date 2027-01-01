@@ -18,7 +18,7 @@ aliases:
 
 所有操作都在 GitHub Codespaces（練習倉庫 [MaoChen-Yang/docker-study-blog](https://github.com/MaoChen-Yang/docker-study-blog)）完成，從最基本的一行 `docker pull` 一路做到多服務編排與自動化交付。
 
-> **截圖說明**：文章內的截圖位置保留為 placeholder，後續補上遮蔽網址與環境資訊後的實測畫面。
+> **截圖說明**：文中截圖為實測畫面，帳號與環境網址已裁切或遮蔽。
 
 ---
 
@@ -37,7 +37,13 @@ aliases:
    - `-p 8080:80`：把主機的 `8080` 埠轉接到容器內的 `80` 埠，讓瀏覽器能連進去看到 `Welcome to nginx!`。
 4. **暫停與恢復**：執行 `docker stop web` 後狀態變為 `Exited (0)`，再用 `docker start web` 就能原樣叫醒，原本的 `8080:80` 設定不必重打。
 
-> **[截圖 Placeholder]** 預留 `docker images`、`docker run -d -p 8080:80 nginx` 與瀏覽器開啟 `Welcome to nginx!` 的實測畫面（待補遮蔽後截圖）。
+`docker images` 看到拉下來的 `node:22-slim`，接著啟動 nginx 並打開瀏覽器確認：
+
+![[docker-images-node-slim.png|docker images 列出 node:22-slim，並以容器執行 node -v 顯示 v22.24.0]]
+
+![[docker-run-nginx-ps.png|docker run 啟動 nginx 並用 docker ps 確認 8080 對應 80 埠]]
+
+![[docker-welcome-nginx.png|瀏覽器顯示 Welcome to nginx! 預設頁面]]
 
 ---
 
@@ -60,7 +66,11 @@ docker run --name web -p 8080:80 -v "$PWD/site":/usr/share/nginx/html nginx
 
 掛載後，直接在編輯器修改主機上的 `site/index.html` 並存檔，不用重開容器、重整 `8080` 網頁就立刻看到最新文字；就算把容器停掉（該次啟動未加 `-d` 於前景執行，結束前景後容器轉為 `Exited (0)`），主機裡的 `site/index.html` 依然完整保留。
 
-> **[截圖 Placeholder]** 預留 `docker logs web` 與掛載 `site/` 後免重開容器即時更新網頁的實測畫面（待補遮蔽後截圖）。
+`docker logs web` 的輸出，以及改完 `site/index.html` 後重新整理看到的網頁：
+
+![[docker-logs-web.png|docker logs web 顯示 nginx 停止與重新啟動的日誌]]
+
+![[docker-bind-mount-page.png|掛載 site 資料夾後，網頁顯示更新過的文字 Hello again bruh]]
 
 ---
 
@@ -96,7 +106,11 @@ docker run --name web -p 8080:80 -v "$PWD/site":/usr/share/nginx/html nginx
 
   實測 `/healthz` 回傳 `ok`，且瀏覽器打開不帶 `.html` 的文章路徑排版正常。
 
-> **[截圖 Placeholder]** 預留 `study-blog:v1` 與 `v2` 體積對比及 `cxcxc-web:v2` 通過 `nginx -t` 與 `/healthz` 驗證畫面（待補遮蔽後截圖）。
+`study-blog` 兩個版本的體積對比，以及 `cxcxc-web:v2` 啟動後的 `/healthz` 回應：
+
+![[docker-image-size-v1-v2.png|docker images 顯示 study-blog v1 為 1.53GB、v2 為 105MB]]
+
+![[docker-healthz-ok.png|啟動 cxcxc-web:v2 後 curl localhost:8080/healthz 回傳 ok]]
 
 ---
 
@@ -118,7 +132,13 @@ docker run --name web -p 8080:80 -v "$PWD/site":/usr/share/nginx/html nginx
 - **正確寫法**：改用同網段內的服務名稱 `http://cxcxc-web/healthz`（由 Docker 內建 DNS 自動解析到目標容器的 80 埠）。重跑 `up -d` 時只重建了 `cxcxc-checker`，`cxcxc-web` 維持運行不中斷，十幾秒後日誌隨即印出 **`200`**。
 - **故障偵測驗證**：依序執行 `stop cxcxc-web` → 觀察日誌 → `start cxcxc-web`，巡檢紀錄完整呈現 **`200 → 000 → 200`**。收尾執行 `docker compose -f compose.cxcxc.yaml down`，乾淨移除這組的兩個容器與 `cxcxc_default` 網路，也不會誤刪其他不相關的容器。
 
-> **[截圖 Placeholder]** 預留 `cxcxc-checker` 從 `000` 修正為 `200` 及 `stop/start` 驗證 `200 → 000 → 200` 的終端機紀錄（待補遮蔽後截圖）。
+修正網址後日誌從 `000` 變成 `200`：
+
+![[docker-checker-000-to-200.png|cxcxc-checker 日誌原本為 000，重跑 up -d 後變成 200]]
+
+`stop` 再 `start` 之後，日誌依序出現 `200 → 000 → 200`：
+
+![[docker-checker-200-000-200.png|cxcxc-checker 日誌依序出現 200、000、200]]
 
 ---
 
@@ -142,7 +162,15 @@ docker run --name web -p 8080:80 -v "$PWD/site":/usr/share/nginx/html nginx
 
 推送後 Actions 耗時 **1 分 5 秒**綠燈完成，Docker Hub 成功上架 `latest` 與 commit SHA 標籤（倉庫壓縮大小約 `28.7MB`）。最後回到 Codespace 執行 `docker pull ymc0/study-blog:latest` 並啟動容器對應 `8081` 驗證網頁，完整走通從程式碼提交、自動測試建置、映像檔上架到拉取執行的交付閉環。
 
-> **[截圖 Placeholder]** 預留 GitHub Actions `Test and Push Docker Image` 綠燈與 `docker pull ymc0/study-blog:latest` 啟動驗證畫面（待補遮蔽後截圖）。
+GitHub Actions 綠燈、拉取 `latest` 映像檔，以及在 `8081` 啟動後看到的網頁：
+
+![[docker-actions-green.png|GitHub Actions 的 Test and Push Docker Image 執行成功，耗時 1 分 5 秒]]
+
+![[docker-pull-latest.png|docker pull ymc0/study-blog:latest 完成，docker images 列出映像檔]]
+
+![[docker-run-latest-ps.png|以 8081 埠啟動拉取的映像檔，docker ps 顯示容器運行中]]
+
+![[docker-page-8081.png|8081 埠開啟的部落格首頁，列出三篇文章]]
 
 ---
 

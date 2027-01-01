@@ -35,3 +35,7 @@
 ## 2026-12-31
 
 - **[PUBLISH]** 依 Notion 新增筆記發佈三篇文章：`content/articles/aws-rds-postgresql-practice.md`（Amazon RDS for PostgreSQL 18.7 八單元 13 子單元完整實作）、`content/articles/postgresql-operations-practice.md`（PostgreSQL 18.7 容器化維運、壓測與無鎖建索引，註記單元 1～4 完成）與 `content/articles/aws-cloudformation-iac-practice.md`（CloudFormation `v1_s3_vpc.yaml` 單元一實作）；同步於 `WIKI_SCHEMA.md` 補登 `aws/rds`、`database/postgresql` 標籤，更新 `content/index.md` 與相關文章雙向連結，所有截圖維持 placeholder 且不含任何敏感資訊。
+
+## 2027-01-01
+
+- **[LINT]** 改善全站可讀性（階段 1）：調整 `quartz.config.ts` 深淺色票與 Shiki 語法主題（`github-light-high-contrast`／`github-dark-default`）並啟用 `TableOfContents({ collapseByDefault: true })`，於 `quartz.layout.ts` 的 `beforeBody` 加入條件式可收合目錄（排除首頁與無標題頁面），桌機右側欄目錄維持展開，並於 `quartz/styles/custom.scss` 補齊對比度、1200px 響應式目錄切換、中文 1.8 倍行距與約 40 字欄寬、程式碼區塊／表格留白與橫向捲動、手機版破版與長字換行修正；通過本機建置、`tsc --noEmit`、`wiki-lint.ps1`、單元測試及無頭瀏覽器六斷點／深淺色量測。

@@ -2,7 +2,7 @@
 title: "Kubernetes 資源物件實作：WordPress 與 MariaDB 部署"
 description: "在三節點 Kubernetes 叢集部署前後端分離的 WordPress 與 MariaDB：串連 NFS 跨節點共享儲存、ConfigMap、Secret、Deployment 與 NodePort Service，並完成瀏覽器對外存取與 YAML 災難還原驗證。"
 date: 2026-12-28
-updated: 2026-12-28
+updated: 2027-01-01
 type: article
 tags:
   - devops/kubernetes
@@ -16,7 +16,7 @@ aliases:
 
 三節點 Kubernetes 叢集建起來之後，最能把抽象資源物件串成實戰體感的練習，就是把原本單機 Docker 跑過的 **WordPress + MariaDB** 雙層網站搬進叢集。這篇記錄從跨節點 NFS 共享儲存、ConfigMap 與 Secret 組態分離、前後端 Deployment 與 Service 串接，到 NodePort 對外開站與刪檔災難還原的完整實作過程。
 
-> **隱私與截圖說明**：文中的 Secret 僅說明建立方式與 YAML 引用語法，不公開任何實際密碼值；截圖位置維持 placeholder，後續補上遮蔽環境資訊後的實測畫面。
+> **隱私與截圖說明**：文中的 Secret 僅說明建立方式與 YAML 引用語法，不公開任何實際密碼值；終端機畫面由練習環境的實際輸出排版而成，網站內容為測試資料。
 
 ---
 
@@ -144,10 +144,10 @@ spec:
 
 ```bash
 kubectl apply -f deploy-mydb.yaml
-kubectl expose deployment mydb --port=3306 --type=NodePort
+kubectl expose deployment mydb --port=3306
 ```
 
-叢集內的前端容器直接透過 CoreDNS 呼叫 Service 名稱 `mydb`（3306 埠）即可連線；將類型設為 `NodePort`（實作中亦透過 `kubectl edit svc mydb` 指定 `30002`）則方便從外部資料庫工具檢視資料表。
+叢集內的前端容器直接透過 CoreDNS 呼叫 Service 名稱 `mydb`（3306 埠）即可連線。資料庫只給叢集內部使用，所以維持預設的 `ClusterIP`，不對外開埠。
 
 ### 3. 部署 WordPress（`myweb`）並引用 ConfigMap 與 Secret
 前端設定中，最關鍵的是把 `WORDPRESS_DB_HOST` 指向後端 Service 名稱 **`mydb`**。一般連線參數放進 ConfigMap `wordpress-env`，資料庫密碼則直接透過 `secretKeyRef` 共用剛剛建好的 `mydb-pwd`（避免把密碼明文寫進 ConfigMap 或 YAML）：
@@ -221,7 +221,11 @@ spec:
             type: Directory
 ```
 
-> **[截圖 Placeholder]** 預留 `kubectl get pods,svc -o wide` 顯示 `mydb` 與 `myweb` 皆為 `Running` 的終端機畫面（待補遮蔽後截圖）。
+兩個 Pod 與 Service 的狀態：
+
+![[k8s-wordpress-pods-svc.png|kubectl get pods,svc 顯示 mydb 與 myweb 皆為 Running，Service 類型分別為 ClusterIP 與 NodePort]]
+
+> **和練習環境的差異**：上面的 YAML 是整理後的寫法。練習時 WordPress 的資料庫密碼放在 ConfigMap `wordpress-env`、`mydb` 沒有加 `utf8mb4` 參數、`myweb` 的 `imagePullPolicy` 是 `Always`；這三處以文中的寫法為準，密碼尤其應該放在 Secret。
 
 ---
 
@@ -234,11 +238,15 @@ kubectl expose deployment myweb --port=80 --type=NodePort
 kubectl get svc
 ```
 
-查詢輸出確認 `myweb` 取得系統分配的 NodePort（實作紀錄為 `80:32486/TCP`）。打開瀏覽器連線至任一節點 IP 加上該 NodePort（`http://<任一節點IP>:<NodePort>`），驗證結果如下：
+查詢輸出確認 `myweb` 取得系統分配的 NodePort（實作紀錄為 `80:32561/TCP`）。打開瀏覽器連線至任一節點 IP 加上該 NodePort（`http://<任一節點IP>:<NodePort>`），驗證結果如下：
 - 因為資料庫主機、名稱與帳密都已經透過環境變數寫入 `wp-config.php`，WordPress 直接略過資料庫設定頁，進入網站初始化畫面。
 - 填寫站名、管理員帳號與測試資料完成安裝後，成功登入後台並發佈一篇測試文章，證實前端 → CoreDNS (`mydb`) → MariaDB → NFS `/data` 整條路徑暢通。
 
-> **[截圖 Placeholder]** 預留透過 NodePort 開啟 WordPress 初始化與成功發佈測試文章的瀏覽器畫面（待補遮蔽網址與帳號資訊後截圖）。
+WordPress 安裝畫面，以及發佈後的測試文章：
+
+![[k8s-wordpress-install.png|WordPress 安裝頁，填寫網站標題與管理員帳號，密碼以圓點隱藏]]
+
+![[k8s-wordpress-post.png|WordPress 首頁顯示第一篇測試文章]]
 
 ---
 
@@ -256,7 +264,24 @@ kubectl get svc
 
 **驗證結果**：不用改網址、不用重新設定 WordPress，剛剛發佈的文章完好如初。原因有兩個：第一，刪除 Deployment 時沒有刪掉 Service，原本的 ClusterIP、NodePort 與 Label Selector 都還在，新長出來的 Pod 立刻被 `Endpoints` 自動接回；第二，資料庫與網站檔案落在跨節點 NFS `/data` 上，與容器生命週期完全分離。
 
-> **[截圖 Placeholder]** 預留刪掉 Deployment 再從備份 YAML 還原後，原 NodePort 網址文章完好顯示的驗證畫面（待補遮蔽後截圖）。
+備份後刪除兩個 Deployment，Pod 消失、網頁連不上，但 Service 還在：
+
+![[k8s-wordpress-delete.png|刪除 Deployment 後查無 Pod，curl 無法連線，Service 仍然存在]]
+
+套用備份 YAML 還原，同一個網址又看得到文章：
+
+![[k8s-wordpress-restore.png|套用備份後兩個 Pod 恢復 Running，curl 找得到測試文章]]
+
+![[k8s-wordpress-after-restore.png|還原後的 WordPress 首頁，測試文章仍在]]
+
+### 補充：重開機後資料庫變成空的
+
+後來把三台虛擬機重新開機，遇到一個相關的坑：兩台 Worker 的 NFS 沒有自動掛上 `/data`。結果兩個 Pod 的反應不一樣：
+
+- `myweb` 的 `hostPath` 設了 `type: Directory`，找不到目錄就停在 `FailedMount`，一看就知道有問題。
+- `mydb` 當時沒有設定 `type`，Kubernetes 直接在節點本機建了新目錄，MariaDB 照常顯示 `Running`，但裡面是空的資料庫。
+
+處理方式是先把兩個 Deployment 縮到 `0`，在兩台 Worker 執行 `mount -a` 並確認 `/data` 已掛上，再把副本數調回 `1`。原本的資料一直在 `master` 的 NFS 目錄裡，沒有受損。這也是上面的 YAML 都加上 `type: Directory` 的原因：**寧可起不來，也不要默默寫到錯的地方。**
 
 ---
 

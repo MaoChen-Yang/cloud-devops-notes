@@ -18,7 +18,7 @@ aliases:
 
 這篇整理在 Windows 主機上透過 Vagrant 與 VirtualBox 建立三節點 Rocky Linux 9 叢集（Kubernetes `v1.24.0`）的建置流程、核心元件分工、底層容器介面，以及過程中碰到的網路與套件來源排錯紀錄。
 
-> **截圖說明**：文章內的截圖位置保留為 placeholder，後續補上遮蔽環境資訊後的實測畫面。
+> **截圖說明**：文中終端機畫面由練習環境的實際輸出排版而成。
 
 ---
 
@@ -43,7 +43,9 @@ aliases:
 
 在放有 `Vagrantfile` 的目錄執行 `vagrant up` 即可一次拉起三台主機；平常關機或維護會搭配 `vagrant halt`（關機）、`vagrant suspend`／`vagrant resume`（暫停與恢復）、`vagrant reload master`（重載單台設定與網路）及 `vagrant destroy -f`（整組清除）。
 
-> **[截圖 Placeholder]** 預留 VirtualBox 三台節點（`master`、`node1`、`node2`）執行中畫面（待補遮蔽後截圖）。
+三台節點都在執行中：
+
+![[k8s-vms-running.png|vagrant status 顯示 master、node1、node2 皆為 running]]
 
 ---
 
@@ -115,7 +117,11 @@ Kubernetes 叢集分成 **Control Plane（控制平面，負責決策與記錄�
 - `master.example.com`（`control-plane`）、`node1.example.com`、`node2.example.com` 三台節點狀態均為 **`Ready`**，版本皆為 **`v1.24.0`**。
 - `kube-system` 命名空間下的 `calico-kube-controllers`、`calico-node`、`coredns`、`etcd`、`kube-apiserver`、`kube-controller-manager`、`kube-scheduler`、`kube-proxy` 全數為 **`Running`**。
 
-> **[截圖 Placeholder]** 預留 `kubectl get nodes`（三節點 `Ready`）與 `kubectl get pods -A`（`kube-system` 元件全數 `Running`）終端機輸出畫面（待補遮蔽後截圖）。
+節點狀態與全部 Pod：
+
+![[k8s-get-nodes.png|kubectl get nodes 顯示三台節點皆為 Ready，版本 v1.24.0。]]
+
+![[k8s-get-pods.png|kubectl get pods -A 顯示所有元件皆為 Running]]
 
 ---
 
@@ -138,9 +144,11 @@ Kubernetes 叢集分成 **Control Plane（控制平面，負責決策與記錄�
 - **Rocky Linux 9 安裝 Docker CE 相容性**：前置練習在 Rocky Linux 9 節點直接 `yum install docker-ce -y` 裝最新版時，出現無法啟動容器的狀況。
 
   改鎖定相容版本 `docker-ce-24.0.7-1.el9.x86_64`，並修改 `/usr/lib/systemd/system/docker.service` 的 `ExecStart`（加上 `--default-ulimit nofile=65536:65536` 與 `--containerd=/run/containerd/containerd.sock`）後執行 `systemctl daemon-reload` 與重啟服務即恢復正常。
-- **Docker Hub 拉取次數限制**：匿名帳號每 6 小時限制拉取 100 次，頻繁測試很容易撞到 `pull rate limit`；後續部署 YAML 統一將 `imagePullPolicy` 設為 `IfNotPresent`，本機已有映像檔時不再重複連網拉取。
+- **Docker Hub 拉取次數限制**：匿名帳號每 6 小時限制拉取 100 次，頻繁測試很容易撞到 `pull rate limit`；後續部署 YAML 建議將 `imagePullPolicy` 設為 `IfNotPresent`，本機已有映像檔時不再重複連網拉取。
 
-> **[截圖 Placeholder]** 預留 `./runenv-1.24.sh` 三台主機 `failed=0` 摘要畫面（待補遮蔽後截圖）。
+重跑 `./runenv-1.24.sh` 的摘要，三台都是 `unreachable=0 failed=0`（各有 1 項被 Playbook 設定為可忽略的錯誤）：
+
+![[k8s-runenv-recap.png|Ansible PLAY RECAP 顯示三台主機 failed 為 0 項]]
 
 ---
 

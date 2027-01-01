@@ -19,7 +19,7 @@ aliases:
 
 這篇記錄在 GitHub Codespaces（練習環境 `cxcxc-security-lab`）透過開源資安掃描工具 **Trivy（`v0.77.0`）** 走完 18 個實作動作，完成映像檔、專案目錄與 Dockerfile 三層檢查與修復的過程。
 
-> **範圍與截圖說明**：文中的截圖位置保留為 placeholder，後續補上遮蔽環境資訊後的實測畫面。另外，產出 **SBOM（Software Bill of Materials，軟體物料清單）** 屬於後續單元，目前尚未實作，因此不在本篇宣稱完成。
+> **範圍與截圖說明**：文中截圖為實測畫面，帳號、環境資訊與示範金鑰已裁切或遮蔽。另外，產出 **SBOM（Software Bill of Materials，軟體物料清單）** 屬於後續單元，目前尚未實作，因此不在本篇宣稱完成。
 
 ---
 
@@ -62,7 +62,19 @@ trivy image --severity HIGH,CRITICAL cxcxc-web
 2. **補上系統套件升級（9 → 0）**：在 `web/Dockerfile` 加上 `RUN apk upgrade --no-cache`（`--no-cache` 避免殘留套件快取撐大映像檔），重建後再跑完整 `trivy image cxcxc-web`，系統層漏洞正式降至 **0**。
 3. **功能回歸驗證**：執行 `docker compose up -d` 啟動網站，以 `curl http://127.0.0.1:8080/healthz` 確認回傳 `ok`，並從 `8080` 埠開啟瀏覽器確認首頁顯示正常。
 
-> **[截圖 Placeholder]** 預留 `trivy image` 從 66 個漏洞 → 9 個 HIGH → 0 個漏洞的掃描結果對照與 `/healthz` 回歸驗證畫面（待補遮蔽後截圖）。
+最初的完整掃描共 66 個漏洞（包含所有嚴重等級）：
+
+![[trivy-scan-66.png|trivy image 掃描結果共 66 個漏洞，其中 HIGH 11 個、CRITICAL 2 個]]
+
+更換基底映像檔後，只篩選 HIGH 與 CRITICAL 剩 9 個：
+
+![[trivy-rescan-9-high.png|trivy image 只看 HIGH 與 CRITICAL，剩 9 個 HIGH]]
+
+補上套件升級後再跑完整掃描，結果為 0，網站的 `/healthz` 也正常回應：
+
+![[trivy-scan-zero.png|trivy image 完整掃描結果為 0 個漏洞]]
+
+![[trivy-healthz-ok.png|docker compose up -d 後 curl healthz 回傳 ok]]
 
 ---
 
@@ -80,7 +92,13 @@ trivy fs .
 
 > **關鍵資安提醒**：從工作區刪除 `.env` 只能修好後續版本，已經提交過的金鑰仍留在 Git 歷史紀錄裡；真實專案只要發生金鑰進版控，第一時間必須**作廢（Revoke）舊金鑰並重新簽發**。
 
-> **[截圖 Placeholder]** 預留 `trivy fs .` 檢出 `.env` 機密到移除後重掃歸零的終端機畫面（待補遮蔽後截圖）。
+`trivy fs .` 在 `.env` 檢出 1 筆機密（教材示範用的假資料，圖中已遮蔽）：
+
+![[trivy-env-secret.png|trivy fs 在 .env 檢出 1 筆 CRITICAL 等級的 Stripe 金鑰]]
+
+移除 `.env` 後重掃，不再檢出：
+
+![[trivy-env-removed.png|移除 .env 後 trivy fs 不再檢出機密，git status 顯示異動檔案]]
 
 ---
 
@@ -115,7 +133,11 @@ DS-0002
 
 重新執行 `trivy config web/`，設定誤配失敗數降至 **0**。
 
-> **[截圖 Placeholder]** 預留 `docker compose ps` 顯示 `(healthy)` 與建立 `.trivyignore` 後 `trivy config web/` 歸零畫面（待補遮蔽後截圖）。
+容器狀態顯示 `(healthy)`，建立 `.trivyignore` 後設定掃描歸零：
+
+![[trivy-compose-healthy.png|docker compose ps 顯示 cxcxc-web 狀態為 healthy]]
+
+![[trivy-config-zero.png|trivy config web/ 的 Misconfigurations 為 0。]]
 
 ---
 
@@ -135,7 +157,11 @@ trivy config -o reports/config.txt web/
 ### 後續待補範圍
 - **SBOM（軟體物料清單）產出與後續自動化檢核**：屬於後續單元，尚未完成實作，待實際演練後再另行補記。
 
-> **[截圖 Placeholder]** 預留 `reports/` 三份報告檔清單與提交推送驗證畫面（待補遮蔽後截圖）。
+`reports/` 的三份報告與提交紀錄：
+
+![[trivy-reports-list.png|reports 資料夾內有 config.txt、fs.txt 與 image.txt 三份報告]]
+
+![[trivy-git-commit.png|git commit 完成，包含刪除 .env 與新增 .trivyignore 及三份報告]]
 
 ---
 

@@ -18,7 +18,7 @@ aliases:
 
 這篇整理在 GitHub Codespaces（練習環境 `cxcxc-postgres-lab`，資料庫 `postgres:18.7`）完成的 **單元一至單元四（動作 01～29）** 實作紀錄。
 
-> **進度與隱私說明**：本篇僅記錄目前已完成之單元一至單元四（動作 01～29）；後續單元五至單元七（動作 30～52）尚未完成，不預先推測或補造結果。文中範例密碼皆以 `<practice-password>` 取代，截圖保留 placeholder 待補上遮蔽圖。
+> **進度與隱私說明**：本篇僅記錄目前已完成之單元一至單元四（動作 01～29）；後續單元五至單元七（動作 30～52）尚未完成，不預先推測或補造結果。文中範例密碼皆以 `<practice-password>` 取代，截圖為實測畫面，帳號與環境資訊已裁切或遮蔽。
 
 ---
 
@@ -55,7 +55,13 @@ POSTGRES_PASSWORD=<practice-password>
 | 帳號（User） | 初期 `postgres`（後續切換為最小權限 `cxcxc_app`） |
 | 密碼（Password） | 透過安全管道另行交付，不寫進公開文件 |
 
-> **[截圖 Placeholder]** 預留 `docker compose ps`（`healthy`）、pgAdmin 跨容器連線與 `SELECT version()` 驗證畫面。
+`docker compose ps` 顯示 `healthy`，pgAdmin 連上 `cxcxc-db` 後查詢版本：
+
+![[postgres-compose-ps-healthy.png|docker compose ps 顯示 cxcxc-db 狀態為 healthy]]
+
+![[postgres-pgadmin-connected.png|pgAdmin 連上 cxcxc-db 後的儀表板]]
+
+![[postgres-select-version.png|查詢結果顯示資料庫 reviews、使用者 postgres 與 PostgreSQL 18.7。]]
 
 ---
 
@@ -80,7 +86,19 @@ GRANT SELECT, INSERT, UPDATE ON reviews TO cxcxc_app;
 - 以 `cxcxc_app` 成功新增第 `4` 筆評論（`INSERT 0 1`）。
 - 嘗試執行 `DROP TABLE reviews;` 立刻遭到阻擋，回傳 **`must be owner of table reviews`（SQL state: `42501`）**。
 
-> **[截圖 Placeholder]** 預留 `ROLLBACK` 救回 3 筆、容器重建持久化與 `42501` 阻擋刪表畫面。
+交易中刪除後剩 `0` 筆，`ROLLBACK` 之後回到 `3` 筆：
+
+![[postgres-begin-delete-zero.png|BEGIN 後執行 DELETE，查詢筆數為 0 筆]]
+
+![[postgres-rollback-three.png|執行 ROLLBACK 後查詢筆數回到 3 筆]]
+
+刪掉容器重建後資料仍是 `3` 筆：
+
+![[postgres-recreate-persist.png|移除並重建 cxcxc-db 容器後，查詢筆數仍為 3 筆]]
+
+以 `cxcxc_app` 執行刪表時被擋下：
+
+![[postgres-drop-blocked.png|DROP TABLE 被拒絕，顯示 must be owner of table reviews 與 SQL state 42501。]]
 
 ---
 
@@ -99,7 +117,17 @@ GRANT SELECT, INSERT, UPDATE ON reviews TO cxcxc_app;
 ### 反例驗證：索引在，不等於一定會用到
 接著測試模糊搜尋 `WHERE content LIKE '%架構圖%'`。因為條件開頭帶有萬用字元 `%`，一般 B-Tree 索引無法直接定位起點，執行計畫退回全表掃描（耗時 **`298.261 ms`**）。這也提醒：**加索引前要先確認查詢條件的寫法**。
 
-> **[截圖 Placeholder]** 預留 `EXPLAIN ANALYZE` 讀取區塊數對比與 `pgbench` 前後數據畫面。
+依課程查詢的案例，建索引前後的 `EXPLAIN ANALYZE`：
+
+![[postgres-explain-before.png|建索引前的執行計畫，讀取 14710 加 9436 個區塊，執行時間 189.680 ms]]
+
+![[postgres-explain-after.png|建索引後改用 Index Scan Backward，讀取 1 加 7 個區塊]]
+
+同一組查詢在 `pgbench` 的前後數據：
+
+![[postgres-pgbench-before.png|建索引前 pgbench 結果，平均延遲 1563.490 ms、tps 6.395949。]]
+
+![[postgres-pgbench-after.png|建索引後 pgbench 結果，平均延遲 0.971 ms、tps 10303.162718。]]
 
 ---
 
@@ -113,7 +141,15 @@ GRANT SELECT, INSERT, UPDATE ON reviews TO cxcxc_app;
    - 改用 **`CREATE INDEX CONCURRENTLY`**（背景建置 `27.084 秒`），期間 `cxcxc_app` 寫入僅花 **`0.318 秒`**（**約快 74 倍**），避免線上網站卡死。
 3. **清理沒人用的索引**：查詢 `pg_stat_user_indexes` 找出掃描次數極低的索引（4 個 `0` 次、1 個 `1` 次），安全移除這 5 個無用索引，替後續寫入減負。
 
-> **[截圖 Placeholder]** 預留一般建索引卡住 23.676 秒、`CONCURRENTLY` 僅 0.318 秒與 `pg_stat_user_indexes` 清理畫面。
+一般建索引時寫入等了 23.676 秒，改用 `CONCURRENTLY` 後只花 0.318 秒：
+
+![[postgres-insert-blocked.png|一般建索引期間 INSERT 花費 23 秒 676 毫秒]]
+
+![[postgres-insert-concurrently.png|CONCURRENTLY 建索引期間 INSERT 花費 318 毫秒]]
+
+清理前查詢各索引的掃描次數：
+
+![[postgres-idx-scan.png|pg_stat_user_indexes 顯示 4 個索引掃描 0 次、1 個掃描 1 次]]
 
 ---
 

@@ -2,7 +2,7 @@
 title: "Cisco Lab 實作：NAT、ACL 與 IPSec VPN"
 description: "整理 Cisco 網路資安與邊界技術的用途、標準設定順序與驗證方法：涵蓋 Dynamic NAT、PAT（Overloading）、Static NAT、Extended ACL、VTY SSH 強化與 Site-to-Site IPSec VPN（含 NAT 豁免共存設計）。"
 date: 2026-12-28
-updated: 2026-12-28
+updated: 2027-01-01
 type: article
 tags:
   - network/cisco
@@ -16,7 +16,7 @@ aliases:
 
 網路接通之後，緊接著要解決三個邊界問題：「內部私有 IP 怎麼上網與對外提供服務（NAT）」、「哪些流量該放行或攔截（ACL）」，以及「跨網際網路的總分公司流量怎麼加密傳輸（IPSec VPN）」。這篇整理這三項技術的用途、標準設定順序與驗證方式；所有設備名稱、IP 網段（採 RFC 1918 私有位址與 RFC 5737 教學保留公有位址）、密碼與金鑰皆改為通用範例，不公開實際 Lab 參數。
 
-> **隱私與截圖說明**：文中的密碼與預共享金鑰僅以 `<your-password>`、`<pre-shared-key>` 佔位表示；截圖位置保留為 placeholder，後續補上遮蔽環境資訊後的實測畫面。
+> **隱私與截圖說明**：文中的密碼與預共享金鑰僅以 `<your-password>`、`<pre-shared-key>` 佔位表示；截圖來自 Packet Tracer 實驗環境，位址皆為實驗用。
 
 ---
 
@@ -68,7 +68,9 @@ RouterA(config)# ip nat inside source static 192.168.50.10 203.0.113.50
 - `show ip nat statistics`：確認 Inside／Outside 介面指派是否正確，以及轉換命中（Hits）與逾期（Expired）統計。
 - `clear ip nat translation *`：修改規則後清除快取中的動態條目（靜態條目不受影響）；排查封包流向時可短暫開 `debug ip nat`（`NAT:` 為去程、`NAT*:` 為回程），確認後隨即 `undebug all`。
 
-> **[截圖 Placeholder]** 預留 `show ip nat translations`（PAT 與 Static NAT 條目）與 `show ip nat statistics` 驗證畫面（待補遮蔽後截圖）。
+Packet Tracer 實驗的轉換表與統計。`193.16.1.254` 搭配不同埠號的是 PAT 條目，最後一列沒有協定的是 Static NAT 常駐條目（實驗位址與上面的範例不同）：
+
+![[cisco-nat-translations.png|show ip nat translations 列出 PAT、動態 NAT 與 Static NAT 條目，以及 show ip nat statistics 統計]]
 
 ---
 
@@ -198,7 +200,17 @@ IPSec 隧道屬於「有感興趣流量才建立」的機制，設定完不送�
 4. `show crypto ipsec sa`：確認 `#pkts encaps / encrypt / digest` 與 `#pkts decaps / decrypt / verify` **雙向計數同步上升**；若只有 `encaps` 增加而 `decaps` 為 0，通常問題出在對端回程路由或鏡像設定。
 5. 修改參數後可用 `clear crypto isakmp` 與 `clear crypto sa` 清除舊合約重新協商。
 
-> **[截圖 Placeholder]** 預留 `show crypto isakmp sa`（`QM_IDLE / ACTIVE`）與 `show crypto ipsec sa`（雙向 `encaps`／`decaps` 計數增加）驗證畫面（待補遮蔽後截圖）。
+Phase 1 狀態為 `QM_IDLE`、`ACTIVE`：
+
+![[cisco-isakmp-sa.png|show crypto isakmp sa 顯示狀態 QM_IDLE 與 ACTIVE]]
+
+Phase 2 的 `encaps` 與 `decaps` 雙向都有計數：
+
+![[cisco-ipsec-sa.png|show crypto ipsec sa 顯示加密與解密封包計數，進出方向的 SA 皆為 ACTIVE]]
+
+隧道建立後，從一端內網主機 `ping` 對端內網主機：
+
+![[cisco-vpn-ping.png|跨站點 ping 四個封包全部回覆，遺失率 0%]]
 
 ---
 

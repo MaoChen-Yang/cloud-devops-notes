@@ -46,3 +46,4 @@
 - **[PUBLISH]** 補上第一批實作截圖（階段 5）：`docker-container-practice`、`postgresql-operations-practice`、`prometheus-monitoring-practice`、`trivy-prelaunch-security-scan` 共 18 個截圖位置、49 張圖，經作者逐張核准；圖片放在 `content/assets/`，帳號、環境網址與示範金鑰皆已裁切或遮蔽。
 - **[PUBLISH]** 補上第二批實作截圖（階段 5）：`aws-classic-architecture-ten-chapters`、`aws-cloudformation-iac-practice`、`aws-rds-postgresql-practice`、`aws-vpc-explained-with-practice` 共 12 個截圖位置、40 張圖，經作者核准；帳號與資源 ID、資料庫端點、IP 皆已裁切或遮蔽，十章總覽圖為重繪版。
 - **[PUBLISH]** 補上第三批實作截圖（階段 5）：`luanti-r5-monitoring-postmortem` 共 4 個截圖位置、10 張圖，經作者核准；帳號 ID、組員 Email、訂閱 ID 與玩家資訊皆已裁切或遮蔽。
+- **[PUBLISH]** 補上第四批實作截圖（階段 5）：`cisco-nat-acl-ipsec-vpn-lab`、`cisco-network-foundations`、`kali-wireshark-security-practice`、`linux-server-vmware-practice`；移除無可用截圖的 vMotion 預留位置；共 13 張圖，經作者核准。

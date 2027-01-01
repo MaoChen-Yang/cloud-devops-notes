@@ -45,4 +45,5 @@
 - **[LINT]** 長文整理（階段 4）：將 Cua Driver 段落自 `devops-blog-setup-and-git-walkthrough` 獨立為 `content/articles/cua-driver-project-scoped-setup.md` 並加入首頁；移除本機路徑、將過長指令拆為多行，並為首頁與多篇文章的長段落換段。
 - **[PUBLISH]** 補上第一批實作截圖（階段 5）：`docker-container-practice`、`postgresql-operations-practice`、`prometheus-monitoring-practice`、`trivy-prelaunch-security-scan` 共 18 個截圖位置、49 張圖，經作者逐張核准；圖片放在 `content/assets/`，帳號、環境網址與示範金鑰皆已裁切或遮蔽。
 - **[PUBLISH]** 補上第二批實作截圖（階段 5）：`aws-classic-architecture-ten-chapters`、`aws-cloudformation-iac-practice`、`aws-rds-postgresql-practice`、`aws-vpc-explained-with-practice` 共 12 個截圖位置、40 張圖，經作者核准；帳號與資源 ID、資料庫端點、IP 皆已裁切或遮蔽，十章總覽圖為重繪版。
+- **[PUBLISH]** 補上第五批實作截圖（階段 5）：`kubernetes-cluster-setup`、`kubernetes-wordpress-deployment`；並依實際部署修正 WordPress 文章的 Service 類型與 NodePort，補充練習環境差異與 NFS 未掛載的排錯；共 10 張圖，經作者核准。
 - **[PUBLISH]** 補上第三批實作截圖（階段 5）：`luanti-r5-monitoring-postmortem` 共 4 個截圖位置、10 張圖，經作者核准；帳號 ID、組員 Email、訂閱 ID 與玩家資訊皆已裁切或遮蔽。

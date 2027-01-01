@@ -2,7 +2,7 @@
 title: "在 AWS 上從零蓋一座經典架構：十章實作紀錄"
 description: "記錄我在 AWS 雪梨區域（ap-southeast-2）透過主控台親手跑完十章、47 個動作的實作過程：從開專案設預算、建私有 S3 倉庫、劃 VPC 網路、開 EC2 跑網站、架監控與日誌破案，到最後反序清場歸零只留預算告警。"
 date: 2026-12-28
-updated: 2026-12-31
+updated: 2027-01-01
 type: article
 tags:
   - aws/architecture
@@ -18,7 +18,7 @@ aliases:
 
 整個練習走完一圈，就像從空地開始幫一個新部門蓋房子、接水電、開門營業、裝監視器，甚至還故意製造一次故障來練習破案；最後再把整棟建築照順序拆乾淨，**只留下每月預算提醒**守住荷包。
 
-> **隱私與截圖說明**：這篇只記錄我實際做過的服務、步驟與數字，不放 AWS 帳號 ID、個人 Email 或公開 IP；截圖位置先保留 placeholder，等整理好遮蔽圖再補上。
+> **隱私與截圖說明**：這篇只記錄我實際做過的服務、步驟與數字，不放 AWS 帳號 ID、個人 Email 或公開 IP；文中截圖已裁切或遮蔽相關資訊。
 
 ---
 
@@ -33,7 +33,7 @@ aliases:
 - **站內站外雙重監視器（CloudWatch + SNS + Synthetics 金絲雀）**：主機內部看 CPU、記憶體跟 Nginx 日誌，外部每 5 分鐘派模擬瀏覽器去敲門，出事就靠雲端廣播站（SNS）寄信。
 - **雲端行車紀錄器（AWS CloudTrail）**：誰在幾點幾分改了哪條規則，通通記下來，網站突然連不上時就靠它破案。
 
-> **[截圖 Placeholder]** 此處預留 **AWS 十章經典架構全貌示意圖**（公開前請確認不含 AWS 帳號 ID、真實資源 ID 或 IP）。
+![[aws-ten-chapters-overview.png|AWS 上雲實作十章總覽圖，從專案與預算、團隊成員一路到稽核破案與清場收尾]]
 
 ---
 
@@ -54,7 +54,23 @@ aliases:
 | **第 9 章** | 模擬斷線與稽核破案（Synthetics、Logs Insights、AWS assistant、CloudTrail） | 動作 37～41（5 個） | 故意刪掉安全群組的 HTTP 80 規則模擬手滑事故：先是外部金絲雀成功率掉到 0% 出現 `ERR_CONNECTION_TIMED_OUT`，接著查 Logs Insights 發現近 5 分鐘一筆 Nginx 請求都沒有（反證封包被擋在門外），再請 AWS assistant 協助定位，最後到 CloudTrail 核對 `RevokeSecurityGroupIngress` 原始紀錄並加回 HTTP 80，四組警報全恢復綠燈。**學到**：破案要由外而內先找證據（金絲雀 → 日誌為 0 → CloudTrail），確認原因再動手修。 |
 | **第 10 章** | 反序清場歸零（資源清理與成本治理） | 動作 42～47（6 個） | 照相依順序從外拆到內，把這趟建的所有資源清乾淨，確認 EC2 儀表板全數歸零，**只留下第一章的每月 US\$5 預算提醒**。**學到**：上雲練習一定要有收尾儀式，懂怎麼拆跟懂怎麼建一樣重要。 |
 
-> **[截圖 Placeholder]** 此處預留 **關鍵章節實作驗證畫面**（例如 S3 `AccessDenied`、VPC 資源對應圖、CPU 壓測收信或 CloudTrail 破案紀錄；公開前請確認已遮蔽帳號 ID、公開 IP 與 Email）。
+第 4 章直接開物件網址，被擋在門外：
+
+![[aws-s3-access-denied.png|S3 物件網址回傳 AccessDenied]]
+
+第 5 章建好的 VPC 資源對應圖：
+
+![[aws-vpc-resource-map.png|course-site-vpc 資源對應圖，顯示 4 個子網路、路由表與網際網路閘道的連線]]
+
+第 7 章壓測把 CPU 推到 98.08%，警報轉紅，信箱也收到通知：
+
+![[aws-cpu-alarm-chart.png|CPUUtilization 曲線衝破 80% 門檻，狀態為警示中]]
+
+![[aws-alarm-email.png|CloudWatch 警報通知信，course-site-cpu-high 由 OK 轉為 ALARM]]
+
+第 9 章在 CloudTrail 找到的關鍵紀錄：
+
+![[aws-cloudtrail-revoke.png|CloudTrail 的 RevokeSecurityGroupIngress 事件詳細資訊]]
 
 ---
 
@@ -69,7 +85,17 @@ aliases:
 5. **清空再刪 2 組 S3 儲存貯體**：S3 桶一定要先清空裡面的檔案才能刪，我把照片桶跟金絲雀結果桶都清空刪掉，確認儲存貯體歸零（`0`）。
 6. **刪除 IAM 角色並做最後盤點**：刪掉 `course-site-role`，打開雪梨 EC2 儀表板逐項確認——執行中主機 `0`、磁碟區 `0`、彈性 IP `0`、快照 `0`、負載平衡器 `0`，**唯一留下來的只有每月 US\$5 的預算提醒（`course-site-monthly`）**。
 
-> **[截圖 Placeholder]** 此處預留 **資源清理完成（EC2 儀表板全零、S3 儲存貯體歸零）與保留預算告警** 截圖（務必遮蔽 AWS 帳號 ID、帳單細節與通知 Email）。
+清場後的 EC2 儀表板。執行中的主機、磁碟區、彈性 IP、快照與負載平衡器都是 `0`；「執行個體」與「安全群組」仍各顯示 `1`：
+
+![[aws-ec2-dashboard-zero.png|EC2 儀表板資源數量，執行中的執行個體為 0 台]]
+
+S3 儲存貯體歸零：
+
+![[aws-s3-buckets-zero.png|S3 一般用途儲存貯體為 0 個，畫面顯示已成功刪除儲存貯體]]
+
+保留下來的每月預算提醒（第 1 章建立時的畫面）：
+
+![[aws-monthly-budget.png|course-site-monthly 預算為 5 美元，已使用 0 美元]]
 
 ---
 

@@ -20,7 +20,7 @@ aliases:
 
 這份紀錄整理在 **AWS 雪梨區域（`ap-southeast-2`）** 完整跑完 **8 大單元、13 個子單元** 的 Amazon RDS for PostgreSQL 18.7 實作過程（練習堆疊 `cxcxc-rds-lab`，全數完成並反序清理歸零）。
 
-> **隱私與截圖說明**：文內不放任何 12 碼 AWS 帳號 ID、真實資源 ID、端點識別字串、私有 IP、練習密碼或外部回報連結，改以 `<rds-endpoint>`、`<app-sg-id>`、`<rds-resource-id>` 等通用佔位符表示；實作截圖保留 placeholder，待整理遮蔽後補上。
+> **隱私與截圖說明**：文內不放任何 12 碼 AWS 帳號 ID、真實資源 ID、端點識別字串、私有 IP、練習密碼或外部回報連結，改以 `<rds-endpoint>`、`<app-sg-id>`、`<rds-resource-id>` 等通用佔位符表示；實作截圖也已裁切或遮蔽相關資訊。
 
 ---
 
@@ -47,7 +47,17 @@ flowchart LR
 | **子網路群組（1-2）** | `cxcxc-rds-subnets` 涵蓋 `private1`（2a）與 `private2`（2b） | 強制資料庫落在沒有公網出口的私有子網路，且橫跨兩個可用區域（AZ） |
 | **資料庫規格（1-2）** | `cxcxc-reviews-db`、PostgreSQL `18.7-R1`、`db.t4g.micro`、gp3 `20 GiB` | 關閉「公開存取」、**取消勾選「啟用儲存自動擴展」** 避免壓測撐爆費用，初始庫 `reviews`，自動備份保留 `1` 天（供後續 PITR 使用） |
 
-> **[截圖 Placeholder]** 預留 CloudFormation `cxcxc-rds-lab` 完成畫面、RDS 安全群組 `cxcxc-rds-sg` 規則與私有子網路群組設定畫面（公開前確認無帳號 ID 與資源真實 ID）。
+CloudFormation 堆疊 `cxcxc-rds-lab` 建立完成，以及它的輸出：
+
+![[rds-lab-stack-complete.png|cxcxc-rds-lab 堆疊狀態為 CREATE_COMPLETE]]
+
+![[rds-lab-stack-outputs.png|cxcxc-rds-lab 輸出分頁，列出主機、角色、安全群組、私有子網路與 VPC]]
+
+建立 `cxcxc-rds-sg` 與子網路群組時的填寫畫面：
+
+![[rds-security-group-form.png|建立 cxcxc-rds-sg，傳入規則只允許應用主機安全群組連線 PostgreSQL]]
+
+![[rds-subnet-group-form.png|建立子網路群組，選取兩個可用區域的 private1 與 private2 子網路]]
 
 ---
 
@@ -75,7 +85,19 @@ psql -c "ANALYZE reviews;" -c "SELECT count(*), max(id) FROM reviews;"
 - 加上 **`--no-privileges`**（略過原環境帳號權限）避免跨環境還原報錯，耗時 **`8.252 秒`** 零錯誤完成。
 - `count(*)` 與 `max(id)` 皆精準核對為 **`1,000,000`**，資料表總容量為 **`211 MB`**。
 
-> **[截圖 Placeholder]** 預留內外網 `pg_isready` 對比、Secrets Manager 輪換排程與 `pg_restore` 核對 100 萬筆結果畫面（遮蔽 ARN 帳號 ID 與端點識別字串）。
+同一個端點，從內網主機與外部 CloudShell 連線的結果：
+
+![[rds-inside-accepting.png|在應用主機執行 pg_isready，回傳 accepting connections]]
+
+![[rds-outside-no-response.png|在 CloudShell 執行 pg_isready，回傳 no response]]
+
+Secrets Manager 的輪換排程：
+
+![[rds-secret-rotation.png|Secrets Manager 輪換狀態已啟用，排程為 7 天]]
+
+還原後核對筆數與資料表大小：
+
+![[rds-restore-million-rows.png|pg_restore 耗時 8.252 秒，查詢筆數為 1000000 筆，資料表大小 211 MB]]
 
 ---
 
@@ -103,7 +125,21 @@ psql -c "ANALYZE reviews;" -c "SELECT count(*), max(id) FROM reviews;"
 | **`FreeableMemory`**（可用記憶體） | 約 `135.1 MB` | 約 `108 MB` | 可用記憶體明顯縮水 |
 | **`SwapUsage`**（交換空間） | 約 `1.475 MB` | 飆升至 **`272.5 MB`** | 記憶體吃緊改用磁碟交換；正式環境啟用前應評估升級機型 |
 
-> **[截圖 Placeholder]** 預留 `GRANT` 阻擋刪表、IAM 內嵌政策與 `FreeableMemory` / `SwapUsage` 前後變化圖（遮蔽帳號 ID 與角色尾碼）。
+`cxcxc_app` 可以新增資料，但刪表被擋下：
+
+![[rds-drop-denied.png|INSERT 成功，DROP TABLE 回傳 must be owner of table reviews]]
+
+IAM 內嵌政策只允許 `rds-db:connect`：
+
+![[rds-iam-policy.png|IAM 政策編輯器內容，Action 為 rds-db:connect]]
+
+啟用 IAM 驗證前後的可用記憶體，以及之後的交換空間：
+
+![[rds-memory-before.png|啟用前 FreeableMemory 曲線，最低約 135.1 MB]]
+
+![[rds-memory-after.png|啟用後 FreeableMemory 曲線，最低約 108 MB]]
+
+![[rds-swap-after.png|SwapUsage 曲線從約 1.475 MB 上升到 272.5 MB]]
 
 ---
 
@@ -129,7 +165,19 @@ psql -c "ANALYZE reviews;" -c "SELECT count(*), max(id) FROM reviews;"
 - **查系統視圖**：在終端機 C 查詢 `pg_stat_activity` 搭配 `pg_blocking_pids()`，直接列出等待者與阻擋源頭的配對。
 - **精準處置**：執行 `pg_terminate_backend(<blocking-pid>)` 中斷那條沒結束的源頭連線（回傳 `t`），終端機 B **立刻解鎖完成 `UPDATE 1`**，不需要粗暴重啟整座資料庫，終端機 A 未提交的變更也自動回滾。
 
-> **[截圖 Placeholder]** 預留 Database Insights 熱門 SQL、`pgbench` 前後對比與 `Lock:transactionid` 解鎖驗證畫面。
+Database Insights 的熱門 SQL，排第一的就是查最新 20 則評論的查詢：
+
+![[rds-top-sql.png|熱門 SQL 清單，第一名是依課程與狀態查詢 reviews 的 SELECT]]
+
+加索引前後的 `pgbench` 結果：
+
+![[rds-pgbench-before-after.png|加索引前平均延遲 13005.931 ms，加索引後降為 1.355 ms]]
+
+交易卡住時的 `Lock:transactionid`，以及中斷源頭連線後完成的更新：
+
+![[rds-lock-transactionid.png|資料庫負載圖持續出現 Lock:transactionid 等待]]
+
+![[rds-update-unblocked.png|解鎖後 UPDATE 完成，更新 1 筆]]
 
 ---
 
@@ -158,7 +206,17 @@ psql -c "ANALYZE reviews;" -c "SELECT count(*), max(id) FROM reviews;"
 4. 驗證原端點：主密碼直接連上新庫查得 `1,000,004` 筆；此時 **IAM 免密碼登入故意出現 `PAM authentication failed`**——因為 `ConnectReviewsDb` 還指著舊資源 ID。
 5. 更新 `ConnectReviewsDb` 裡的資源 ID 為新值，重測後免密碼登入恢復正常，最後刪除 `-old` 舊庫停止雙倍計費。
 
-> **[截圖 Placeholder]** 預留 PITR 時間軸選擇、組態差異盤點與 IAM 資源 ID 更新前後實測畫面（遮蔽資源 ID 與帳號 ID）。
+選擇還原時間點，以及還原後新庫的組態：
+
+![[rds-pitr-time.png|還原至時間點畫面，自訂時間為 2026/12/30 17:00:30（UTC+8）]]
+
+![[rds-restored-config.png|cxcxc-reviews-db-restored 組態頁，儲存自動擴展已啟用，上限 1000 GiB]]
+
+IAM 政策還指著舊資源 ID 時登入失敗，更新後恢復正常：
+
+![[rds-iam-denied.png|主密碼可查得 1000004 筆，IAM 登入回傳 PAM authentication failed]]
+
+![[rds-iam-restored.png|更新政策後以 cxcxc_app_iam 登入，查得 1000004 筆]]
 
 ---
 
@@ -180,7 +238,21 @@ RDS 預設監控解析度為 5 分鐘，很容易把短暫尖峰抹平；實作�
 - **非同步複製延遲**：在主庫新增一筆資料後立即去複本查 `now() - created_at`，實測僅 **`0.208 秒`** 即可讀到；但在空閒無新寫入時，`ReplicaLag` 指標呈現鋸齒狀起伏屬正常現象（有新寫入即回落）。
 - **讀流量分流壓測**：將 `pgbench`（10 連線 30 秒）指向複本端點，複本獨立處理 **`208,931` 筆查詢（`7,047.93 tps`、平均延遲 `1.419 ms`、零失敗）**。重點提醒：**RDS 不會自動幫忙做讀寫分流**，應用程式必須自己把查詢導向複本端點、寫入導向主庫端點。
 
-> **[截圖 Placeholder]** 預留三情境 CloudWatch 指標曲線與唯讀複本 `ReplicaLag` 鋸齒圖畫面。
+熱門開賣情境的 CPU 尖峰（拍攝當下為 `94.92%`）：
+
+![[rds-cpu-spike.png|CPUUtilization 曲線從約 5% 衝到 94.92%]]
+
+忘關連線時連線數衝到 `50`，CPU 已經回落；圖中也看得到前一個情境 `95.21%` 的尖峰：
+
+![[rds-connections-vs-cpu.png|CPUUtilization 與 DatabaseConnections 並列，連線數衝到 50 時 CPU 仍低]]
+
+大量匯出時的寫入量：
+
+![[rds-write-spike.png|WriteThroughput 達 55.02M、WriteIOPS 達 682.18 的尖峰]]
+
+唯讀複本的 `ReplicaLag`：
+
+![[rds-replica-lag.png|ReplicaLag 曲線在建立初期衝高，之後呈鋸齒狀起伏]]
 
 ---
 

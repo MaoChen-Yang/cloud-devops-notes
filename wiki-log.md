@@ -44,3 +44,4 @@
 - **[PUBLISH]** 依作者審查意見修訂 `content/articles/luanti-r5-monitoring-round-two.md`（註明 AI 代跑巡檢、登入實測與對時說明），改為 `draft: false` 並加入 `content/index.md`。
 - **[LINT]** 長文整理（階段 4）：將 Cua Driver 段落自 `devops-blog-setup-and-git-walkthrough` 獨立為 `content/articles/cua-driver-project-scoped-setup.md` 並加入首頁；移除本機路徑、將過長指令拆為多行，並為首頁與多篇文章的長段落換段。
 - **[PUBLISH]** 補上第一批實作截圖（階段 5）：`docker-container-practice`、`postgresql-operations-practice`、`prometheus-monitoring-practice`、`trivy-prelaunch-security-scan` 共 18 個截圖位置、49 張圖，經作者逐張核准；圖片放在 `content/assets/`，帳號、環境網址與示範金鑰皆已裁切或遮蔽。
+- **[PUBLISH]** 補上第二批實作截圖（階段 5）：`aws-classic-architecture-ten-chapters`、`aws-cloudformation-iac-practice`、`aws-rds-postgresql-practice`、`aws-vpc-explained-with-practice` 共 12 個截圖位置、40 張圖，經作者核准；帳號與資源 ID、資料庫端點、IP 皆已裁切或遮蔽，十章總覽圖為重繪版。

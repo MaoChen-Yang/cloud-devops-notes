@@ -160,6 +160,16 @@ Run-TestCase -Name "9. Draft page not in index.md does not trigger unindexed war
     ($res.ExitCode -eq 0) -and ($res.Output -match "Errors:\s*0") -and ($res.Output -match "Warnings:\s*0") -and ($res.Output -match "new-draft\.md")
 }
 
+# Test 10: Table-escaped pipe resolves the slug, and still catches broken links
+Run-TestCase -Name "10. Escaped pipe in table resolves slug and still reports broken links" -Setup {
+    param($dir)
+    Write-Utf8File "$dir\index.md" "---`ntitle: `"首頁`"`ndate: 2026-12-14`ntype: moc`ntags: [ai/llm-wiki]`ndraft: false`n---`n| A | B |`n|---|---|`n| [[good-post\|正常]] | [[does-not-exist\|斷鏈]] |"
+    Write-Utf8File "$dir\articles\good-post.md" "---`ntitle: `"正常文章`"`ndate: 2026-12-14`ntype: article`ntags: [ai/llm-wiki]`ndraft: false`n---`n內文 [[index|首頁]]"
+} -Assert {
+    param($res)
+    ($res.ExitCode -eq 1) -and ($res.Output -match "Errors:\s*1") -and ($res.Output -match "does-not-exist")
+}
+
 Write-Host "`nTest Summary: $passed passed, $failed failed"
 if ($failed -gt 0) { exit 1 }
 exit 0

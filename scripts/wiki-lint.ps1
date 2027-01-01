@@ -282,8 +282,8 @@ foreach ($p in $parsedPages) {
         $isEmbed = ($mt.Groups[1].Value -eq "!")
         $rawInner = $mt.Groups[2].Value.Trim()
 
-        # Split alias/width pipe
-        $targetPart = ($rawInner -split '\|', 2)[0].Trim()
+        # Split alias/width pipe (Markdown tables escape it as \|)
+        $targetPart = ($rawInner -split '\\?\|', 2)[0].Trim()
         # Split heading/block anchor
         $targetNoAnchor = ($targetPart -split '#', 2)[0].Trim()
         if ($targetNoAnchor -eq "") {

@@ -67,7 +67,7 @@ const config: QuartzConfig = {
       Plugin.GitHubFlavoredMarkdown(),
       // Quartz 的 collapseByDefault 為全站共用設定，讓手機與平板的文章開頭目錄預設收合；桌機右側欄在 quartz.layout.ts 改回展開
       Plugin.TableOfContents({ collapseByDefault: true }),
-      Plugin.CrawlLinks({ markdownLinkResolution: "shortest" }),
+      Plugin.CrawlLinks({ markdownLinkResolution: "shortest", prettyLinks: false }),
       Plugin.Description(),
       Plugin.Latex({ renderEngine: "katex" }),
     ],

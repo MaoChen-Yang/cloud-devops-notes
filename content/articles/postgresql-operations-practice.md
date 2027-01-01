@@ -2,7 +2,7 @@
 title: "PostgreSQL 資料庫維運實作：容器持久化、最小權限、複合索引與無鎖建置"
 description: "於 GitHub Codespaces 以 Docker Compose 啟動 PostgreSQL 18.7 與 pgAdmin 4，完成單元 1～4（動作 01～29）實作：涵蓋 .env 機密排除、具名資料卷持久化、交易回滾、最小權限阻擋刪表、百萬筆資料壓測調校（快約 1,610 倍）與 CONCURRENTLY 無停機建索引。"
 date: 2026-12-31
-updated: 2026-12-31
+updated: 2027-01-01
 type: article
 tags:
   - database/postgresql
@@ -41,7 +41,9 @@ POSTGRES_PASSWORD=<practice-password>
 ### 2. 加上 pgAdmin 與跨容器 DNS 連線（2-1，動作 05～08）
 在根目錄 `compose.yaml` 加入 `cxcxc-pgadmin`（主機埠 `8080` 設為 `Private` 保護），過程中曾誤改到 `solution/compose.yaml`，隨即用 `git checkout -- solution/compose.yaml` 乾淨還原並改回正確位置。
 
-連上 pgAdmin 後，跨容器連線有一個常見新手地雷——**主機名稱（Host）要填 Compose 服務名稱 `cxcxc-db`，不能填 `localhost`**（`localhost` 會指向 pgAdmin 自己而失敗）。執行第一個驗證查詢 `SELECT current_database(), current_user, version();`，回傳 `reviews`｜`postgres`｜`PostgreSQL 18.7`。
+連上 pgAdmin 後，跨容器連線有一個常見新手地雷——**主機名稱（Host）要填 Compose 服務名稱 `cxcxc-db`，不能填 `localhost`**（`localhost` 會指向 pgAdmin 自己而失敗）。
+
+執行第一個驗證查詢 `SELECT current_database(), current_user, version();`，回傳 `reviews`｜`postgres`｜`PostgreSQL 18.7`。
 
 整理可交付團隊的連線資訊表：
 
@@ -84,7 +86,9 @@ GRANT SELECT, INSERT, UPDATE ON reviews TO cxcxc_app;
 
 ## 三、百萬筆資料壓測與索引調校（動作 19～24）
 
-匯入 `1,000,000` 筆測試評論（耗時 `18.2s`），並執行 `ANALYZE`（`1.7s`）讓查詢規劃器掌握最新資料分布。針對「依課程查最新 20 則公開評論」的查詢，比較建立複合索引 `reviews_course_created_idx ON reviews (course, created_at)`（建置耗時 `2.381s`）前後的表現（`pgbench` 10 連線、10 秒）：
+匯入 `1,000,000` 筆測試評論（耗時 `18.2s`），並執行 `ANALYZE`（`1.7s`）讓查詢規劃器掌握最新資料分布。
+
+針對「依課程查最新 20 則公開評論」的查詢，比較建立複合索引 `reviews_course_created_idx ON reviews (course, created_at)`（建置耗時 `2.381s`）前後的表現（`pgbench` 10 連線、10 秒）：
 
 | 測試項目 | 加索引前 | 加索引後 | 變化說明 |
 |---|---|---|---|

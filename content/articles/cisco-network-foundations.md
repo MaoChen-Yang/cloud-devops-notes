@@ -2,7 +2,7 @@
 title: "Cisco 網路基礎實作：IOS、VLAN 與路由"
 description: "整理 Cisco IOS 操作模式與管理介面、L2 Switch MAC 學習與埠安全、VLAN 分段與 802.1Q Trunk、單臂路由 Inter-VLAN Routing，以及靜態路由與 OSPFv2 動態路由的核心觀念與驗證方法。"
 date: 2026-12-28
-updated: 2026-12-28
+updated: 2027-01-01
 type: article
 tags:
   - network/cisco
@@ -51,7 +51,9 @@ aliases:
 
 ### 交換器遠端管理與埠安全（Port Security）
 - **管理介面與預設閘道**：L2 Switch 本身不執行三層路由，設定管理用虛擬介面（SVI，如 `interface vlan 99`）並 `no shutdown` 後，還需要設定 `ip default-gateway`，跨網段的遠端連線才回得去。
-- **Port Security（埠安全）**：只能在靜態存取埠（`switchport mode access`）啟用，用來限制單一埠可接入的 MAC 數量（預設 1 個）並支援 `sticky` 自動黏貼寫入組態，防止未授權設備或 MAC 氾濫攻擊。若觸發違規導致介面進入 `err-disabled`，拔除非法設備後需手動執行 `shutdown` 再 `no shutdown` 才能復原；驗證指令為 `show mac-address-table` 與 `show port-security interface <介面>`。
+- **Port Security（埠安全）**：只能在靜態存取埠（`switchport mode access`）啟用，用來限制單一埠可接入的 MAC 數量（預設 1 個）並支援 `sticky` 自動黏貼寫入組態，防止未授權設備或 MAC 氾濫攻擊。
+
+  若觸發違規導致介面進入 `err-disabled`，拔除非法設備後需手動執行 `shutdown` 再 `no shutdown` 才能復原；驗證指令為 `show mac-address-table` 與 `show port-security interface <介面>`。
 
 ---
 
@@ -62,7 +64,9 @@ aliases:
 ### 1. Access 埠與 Trunk 埠
 - **Access 埠**：連接終端主機，只屬於單一 VLAN。
 - **Trunk（幹道埠）**：用於交換器互連或連接路由器，一條實體線承載多個 VLAN 流量。業界標準 **IEEE 802.1Q** 會在乙太網路訊框內插入 4-Byte 標籤（含 12-bit VLAN ID，支援最多 4096 個 VLAN）並重算檢查碼（FCS）。
-- **Native VLAN（本機 VLAN）**：802.1Q Trunk 上唯一不加標籤（Untagged）傳輸的指定 VLAN（出廠預設為 VLAN 1）。**Trunk 兩端的 Native VLAN 設定必須完全一致**，否則會造成跨 VLAN 流量錯亂與安全風險；此外，實務上應明確固定 `switchport mode trunk`、限制允許通過的 VLAN 清單（`allowed vlan`），並加上 `switchport nonegotiate` 停用動態協商（DTP）。
+- **Native VLAN（本機 VLAN）**：802.1Q Trunk 上唯一不加標籤（Untagged）傳輸的指定 VLAN（出廠預設為 VLAN 1）。
+
+  **Trunk 兩端的 Native VLAN 設定必須完全一致**，否則會造成跨 VLAN 流量錯亂與安全風險；此外，實務上應明確固定 `switchport mode trunk`、限制允許通過的 VLAN 清單（`allowed vlan`），並加上 `switchport nonegotiate` 停用動態協商（DTP）。
 
 ```text
 ! 交換器建立 VLAN、指派 Access 埠與設定 Trunk（通用範例）
@@ -129,7 +133,9 @@ RouterA(config-subif)# ip address 192.168.99.254 255.255.255.0
 
 ## 五、OSPFv2 動態路由與驗證方式
 
-網段數量一多，手動維護靜態路由容易漏改。**OSPFv2（Open Shortest Path First，開放式最短路徑優先）** 是公有標準的 **Link-State（連結狀態）** 動態路由協定：不同於距離向量協定（如 RIPv2 靠鄰居轉述與跳數上限 15 跳），OSPF 路由器會收集同區域內所有鏈路狀態（LSA）建出一致的拓樸資料庫（LSDB），再用 Dijkstra（SPF）演算法以介面頻寬換算 **Cost** 找出最佳無環路徑。
+網段數量一多，手動維護靜態路由容易漏改。
+
+**OSPFv2（Open Shortest Path First，開放式最短路徑優先）** 是公有標準的 **Link-State（連結狀態）** 動態路由協定：不同於距離向量協定（如 RIPv2 靠鄰居轉述與跳數上限 15 跳），OSPF 路由器會收集同區域內所有鏈路狀態（LSA）建出一致的拓樸資料庫（LSDB），再用 Dijkstra（SPF）演算法以介面頻寬換算 **Cost** 找出最佳無環路徑。
 
 ### 1. 四階段運作與分層概念
 OSPF 啟動後依序走過四個階段：
@@ -153,7 +159,9 @@ RouterA(config-router)# passive-interface default
 RouterA(config-router)# no passive-interface g0/1
 ```
 
-將連接使用者網段的介面設為 **Passive Interface（被動介面）**，既能把網段宣告進 OSPF，又不會對沒有其他路由器的區域網路空發 Hello 封包；搭配 `passive-interface default` 再針對需要建鄰居的介面下 `no passive-interface`，在多子介面環境特別省事。若事後修改 `router-id`，須執行 `clear ip ospf process` 重啟程序才會生效。
+將連接使用者網段的介面設為 **Passive Interface（被動介面）**，既能把網段宣告進 OSPF，又不會對沒有其他路由器的區域網路空發 Hello 封包；搭配 `passive-interface default` 再針對需要建鄰居的介面下 `no passive-interface`，在多子介面環境特別省事。
+
+若事後修改 `router-id`，須執行 `clear ip ospf process` 重啟程序才會生效。
 
 ### 3. 常用驗證與鄰居排錯檢查點
 - `show ip ospf neighbor`：確認鄰居狀態進入 **`FULL`**。

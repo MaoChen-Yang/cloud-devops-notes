@@ -2,7 +2,7 @@
 title: "Linux Server 與 VMware 虛擬化實作"
 description: "整理企業級 Linux 基礎網路服務（pfSense、DHCP、DNS、Nginx、fail2ban、XigmaNAS、LibreNMS、Webmin 與 Clonezilla）與 VMware vSphere 巢狀虛擬化環境（AD/DC/DNS、vSwitch、iSCSI、vMotion 與 HA/FT）的實作架構與觀念。"
 date: 2026-12-28
-updated: 2026-12-28
+updated: 2027-01-01
 type: article
 tags:
   - linux/server
@@ -32,12 +32,16 @@ aliases:
 - 透過 **Aliases（別名群組）** 搭配 Firewall Rules 實作特定網站封鎖，簡化多條規則的維護。
 
 ### 2. 網路基礎設施：DHCP 與 DNS
-- **DHCP（`isc-dhcp-server`，動態主機組態協定）**：避免逐台手動設定 IP，透過 **DORA（Discover → Offer → Request → Acknowledge）** 四階段自動配發 IP、子網路遮罩、預設閘道與 DNS，並支援以 MAC 位址綁定固定保留 IP。建置獨立 DHCP 伺服器前，記得關閉 pfSense 內網介面的內建 DHCP，避免同網段出現兩台 DHCP 互相搶答。
+- **DHCP（`isc-dhcp-server`，動態主機組態協定）**：避免逐台手動設定 IP，透過 **DORA（Discover → Offer → Request → Acknowledge）** 四階段自動配發 IP、子網路遮罩、預設閘道與 DNS，並支援以 MAC 位址綁定固定保留 IP。
+
+  建置獨立 DHCP 伺服器前，記得關閉 pfSense 內網介面的內建 DHCP，避免同網段出現兩台 DHCP 互相搶答。
 - **DNS（BIND9，網域名稱系統）**：建立企業內部權威域名伺服器，設定正向區域（將域名對應到 IP 的 `A`／`CNAME` 記錄）與反向區域（由 IP 反查域名的 `PTR` 記錄），部署後使用 `nslookup` 與 `dig` 驗證正反向解析是否正常。
 
 ### 3. Web 服務與主機防禦：Nginx、fail2ban 與 GoAccess
 - **Nginx Web 伺服器**：採用事件驅動非同步架構處理高並發連線（解決傳統 C10K 瓶頸）。除了靜態網頁託管，也實作 **Reverse Proxy（反向代理，站在後端應用前面統一接流量、隱藏真實主機並做負載平衡）**。
-- **入侵偵測與防禦（IDS／IPS 觀念與 `fail2ban`）**：區分 **IDS（只偵測通報）** 與 **IPS（即時攔截）** 的差異。透過正規表示式（Regex）撰寫過濾規則，讓 `fail2ban` 監控 Nginx 存取日誌，針對短時間異常高頻連線或大量 `404` 掃描自動加入防火牆封鎖；另外也搭配 `iptables` 針對異常 ICMP 流量限速，並用 **GoAccess** 將純文字存取日誌轉成視覺化報表方便排查。
+- **入侵偵測與防禦（IDS／IPS 觀念與 `fail2ban`）**：區分 **IDS（只偵測通報）** 與 **IPS（即時攔截）** 的差異。
+
+  透過正規表示式（Regex）撰寫過濾規則，讓 `fail2ban` 監控 Nginx 存取日誌，針對短時間異常高頻連線或大量 `404` 掃描自動加入防火牆封鎖；另外也搭配 `iptables` 針對異常 ICMP 流量限速，並用 **GoAccess** 將純文字存取日誌轉成視覺化報表方便排查。
 
 ### 4. 集中儲存與監控維運：XigmaNAS、LibreNMS、Webmin 與 Clonezilla
 - **XigmaNAS 網路儲存伺服器**：理解「儲存（提供空間）」與「備份（資料複本）」的本質差異，以及 **RAID（磁碟陣列，透過多顆硬碟組合換取容錯或讀寫效能）** 的不同層級。在 XigmaNAS 建立磁碟掛載區後，分別啟用 **SMB／CIFS（Windows／跨平台網路芳鄰）** 與 **FTP** 檔案分享服務並驗證權限讀寫。
@@ -53,7 +57,9 @@ aliases:
 為了在單台電腦上模擬企業級多主機虛擬化環境，採用 **Nested vSphere（巢狀虛擬化）** 架構：底層由 VMware Workstation 建立獨立 Host-Only 虛擬網段，裡面同時運行 1 台 Windows Server（AD／DC／DNS）、2 台 **ESXi（第一型裸機虛擬化作業系統）** 主機，以及 1 台集中管理介面 **vCenter Server（VCSA）**。
 
 ### 1. Active Directory、網域控制站與 DNS（AD / DC / DNS）
-vSphere 叢集高度仰賴穩定的名稱解析。建置一台 Windows Server 虛擬機（範例主機 `ad-dc.lab.local`），安裝 **AD DS（Active Directory Domain Services，企業集中式帳號與資源目錄服務）** 並升級為網域控制站，同時在內建 DNS 管理員建立正向對應區域（`A` 記錄）與 IPv4 反向對應區域（`PTR` 記錄），將兩台 ESXi（範例 `esxi-01.lab.local`、`esxi-02.lab.local`）與 vCenter 納入正反向解析並驗證互通。
+vSphere 叢集高度仰賴穩定的名稱解析。
+
+建置一台 Windows Server 虛擬機（範例主機 `ad-dc.lab.local`），安裝 **AD DS（Active Directory Domain Services，企業集中式帳號與資源目錄服務）** 並升級為網域控制站，同時在內建 DNS 管理員建立正向對應區域（`A` 記錄）與 IPv4 反向對應區域（`PTR` 記錄），將兩台 ESXi（範例 `esxi-01.lab.local`、`esxi-02.lab.local`）與 vCenter 納入正反向解析並驗證互通。
 
 ### 2. 虛擬網路（Virtual Networks）
 ESXi 透過 **vSwitch（虛擬交換器）** 把實體網卡資源切分給上層使用，下行連接埠分成兩種用途：
@@ -62,7 +68,9 @@ ESXi 透過 **vSwitch（虛擬交換器）** 把實體網卡資源切分給上�
 - 架構上亦區分單台主機獨立管理的 **vSS（標準虛擬交換器）** 與跨多台 ESXi 統一控管的 **vDS（分散式虛擬交換器）**。
 
 ### 3. 虛擬化共享儲存（vStorage 與 iSCSI）
-如果虛擬機檔案只放在單台 ESXi 的本機硬碟，一旦主機要維修或故障，虛擬機就搬不走。透過 **iSCSI（透過 TCP/IP 網路傳輸 SCSI 區塊儲存指令的協定）**，在儲存伺服器開放 LUN 空間，讓兩台 ESXi 設定 iSCSI 軟體介面卡（Software Adapter）並綁定專用 VMkernel 網路，連線後將共享空間格式化成 **VMFS（VMware 叢集檔案系統）** 掛載為共用 Datastore，使兩台主機都能存取同一組虛擬機檔案。
+如果虛擬機檔案只放在單台 ESXi 的本機硬碟，一旦主機要維修或故障，虛擬機就搬不走。
+
+透過 **iSCSI（透過 TCP/IP 網路傳輸 SCSI 區塊儲存指令的協定）**，在儲存伺服器開放 LUN 空間，讓兩台 ESXi 設定 iSCSI 軟體介面卡（Software Adapter）並綁定專用 VMkernel 網路，連線後將共享空間格式化成 **VMFS（VMware 叢集檔案系統）** 掛載為共用 Datastore，使兩台主機都能存取同一組虛擬機檔案。
 
 ### 4. vMotion 即時遷移、HA 與 FT
 當共用儲存與專用網路都就位後，就能操作 vSphere 最核心的高可用與維運功能：

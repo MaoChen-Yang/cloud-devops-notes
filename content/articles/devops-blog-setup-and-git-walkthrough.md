@@ -1,6 +1,6 @@
 ---
 title: "從零建置 DevOps 部落格框架與 Git 上傳實戰紀錄"
-description: "依實際執行紀錄完整整理主題一（Quartz v4、Obsidian Vault、LLM Wiki、wiki-lint、README）、主題二（Git init/add/commit/remote/push 與 GitHub 檢查），以及 GitHub Pages 排錯上線與 Cua Driver 驗證的每一步指令、輸出與白話解析"
+description: "依實際執行紀錄完整整理主題一（Quartz v4、Obsidian Vault、LLM Wiki、wiki-lint、README）、主題二（Git init/add/commit/remote/push 與 GitHub 檢查），以及 GitHub Pages 排錯上線的每一步指令、輸出與白話解析"
 date: 2026-12-14
 updated: 2027-01-01
 type: article
@@ -20,9 +20,9 @@ aliases:
 
 - **主題一（框架建置）**：建立 Quartz v4 靜態網站骨架、對齊 `content/` 的 Obsidian Vault、[[llm-wiki|LLM Wiki 知識庫工作流]] 規範、純 PowerShell 本地體檢腳本與中文操作手冊。
 - **主題二（Git 使用指令概念）**：依課堂流程實際操作 `git init`、`.gitignore`、`git add`、`git commit`、`git remote add`、`git push`，並到 GitHub 網頁逐項確認結果。
-- **後續進展（上線排錯與桌面驅動驗證）**：啟用 GitHub Pages、排查 Linux 建置權限錯誤使 Actions 亮綠燈，並以專案範圍完成 Cua Driver 唯讀驗證。
+- **後續進展（上線排錯）**：啟用 GitHub Pages、排查 Linux 建置權限錯誤使 Actions 亮綠燈。同時期的 Cua Driver 安裝紀錄已獨立成 [[cua-driver-project-scoped-setup|另一篇]]。
 
-> **紀錄原則說明**：本文所有指令、Commit Hash 與截圖皆來自本專案的真實執行結果；無法以 GUI 視窗截圖的非互動終端機步驟，均改貼實際終端輸出原文並註明原因，不使用示意圖冒充截圖。
+> **紀錄原則說明**：本文所有指令、Commit Hash 與截圖皆來自本專案的真實執行結果；無法以 GUI 視窗截圖的非互動終端機步驟，均改貼實際終端輸出原文並註明原因，不使用示意圖冒充截圖。為了方便閱讀，本機路徑改以 `<專案>` 等代稱表示，過長的指令則拆成多行，執行內容不變。
 
 ---
 
@@ -41,8 +41,8 @@ node -v; npm -v; git --version; gh --version
 git clone --depth 1 -b v4 https://github.com/jackyzha0/quartz.git "<scratch>\quartz-v4"
 
 # 3. 驗證 Quartz 4.5.2 內建繁體中文語系檔存在，且 .github/workflows 目錄乾淨
-Test-Path "C:\Users\TMP-214\Downloads\DevOps\quartz\i18n\locales\zh-TW.ts"
-Get-ChildItem -Force "C:\Users\TMP-214\Downloads\DevOps\.github\workflows" | Format-Table Name
+Test-Path "<專案>\quartz\i18n\locales\zh-TW.ts"
+Get-ChildItem -Force "<專案>\.github\workflows" | Format-Table Name
 ```
 
 - **實際輸出與 GitHub 畫面截圖**：
@@ -53,7 +53,7 @@ git version 2.56.0.windows.4
 # 1) 網站建置交由 GitHub Actions（ubuntu-latest + Node.js 22）自動完成
 # 2) 本地體檢腳本改用 Windows 內建 PowerShell 5.1 撰寫（零額外依賴）
 
-Test-Path "...\quartz\i18n\locales\zh-TW.ts" -> True
+Test-Path "<專案>\quartz\i18n\locales\zh-TW.ts" -> True
 ```
 
 > **後續更新**：上面的 Node.js 22 是建站當時的設定，自動部署流程在 2026-12-28 已改用 Node.js 24。
@@ -73,14 +73,26 @@ Test-Path "...\quartz\i18n\locales\zh-TW.ts" -> True
 
 ```powershell
 # 檢查電腦是否已安裝 Obsidian
-Get-Item "$env:LOCALAPPDATA\Programs\obsidian\Obsidian.exe","$env:LOCALAPPDATA\Obsidian\Obsidian.exe","C:\Program Files\Obsidian\Obsidian.exe" -ErrorAction SilentlyContinue | Select-Object FullName
+$paths = @(
+  "$env:LOCALAPPDATA\Programs\obsidian\Obsidian.exe"
+  "$env:LOCALAPPDATA\Obsidian\Obsidian.exe"
+  "$env:ProgramFiles\Obsidian\Obsidian.exe"
+)
+Get-Item $paths -ErrorAction SilentlyContinue | Select-Object FullName
 
 # 建立完設定檔後，以 PowerShell 驗證三份 JSON 格式與核心欄位值
 $app = Get-Content -Raw "content\.obsidian\app.json" | ConvertFrom-Json
 $plugins = Get-Content -Raw "content\.obsidian\core-plugins.json" | ConvertFrom-Json
 $tpl = Get-Content -Raw "content\.obsidian\templates.json" | ConvertFrom-Json
-if ($app.attachmentFolderPath -ne './assets' -or $app.newLinkFormat -ne 'shortest' -or $app.useMarkdownLinks -ne $false -or $app.newFileFolderPath -ne 'raw' -or $tpl.folder -ne 'templates') { Write-Error "Obsidian config mismatch"; exit 1 }
-Write-Host "OBSIDIAN_CONFIG_OK: graph=$($plugins.graph), backlink=$($plugins.backlink), templates=$($plugins.templates)"
+if ($app.attachmentFolderPath -ne './assets' -or
+    $app.newLinkFormat -ne 'shortest' -or
+    $app.useMarkdownLinks -ne $false -or
+    $app.newFileFolderPath -ne 'raw' -or
+    $tpl.folder -ne 'templates') {
+  Write-Error "Obsidian config mismatch"; exit 1
+}
+Write-Host ("OBSIDIAN_CONFIG_OK: graph=$($plugins.graph), " +
+  "backlink=$($plugins.backlink), templates=$($plugins.templates)")
 ```
 
 - **實際輸出與 GitHub 畫面截圖**：
@@ -88,7 +100,7 @@ Write-Host "OBSIDIAN_CONFIG_OK: graph=$($plugins.graph), backlink=$($plugins.bac
 ```text
 FullName
 --------
-C:\Users\TMP-214\AppData\Local\Programs\obsidian\Obsidian.exe
+%LOCALAPPDATA%\Programs\obsidian\Obsidian.exe
 
 OBSIDIAN_CONFIG_OK: graph=True, backlink=True, templates=True
 ```
@@ -99,7 +111,11 @@ OBSIDIAN_CONFIG_OK: graph=True, backlink=True, templates=True
 
 ![[github-raw-privacy.png|GitHub content/raw 目錄截圖，實證僅上傳 README.md 而私密草稿不外流]]
 
-- **白話解釋這一步在做什麼**：這一步是幫你把「書房（Obsidian）」佈置到一打開就順手——把 Vault 設在 `content/` 讓左側欄只看得到文章；把貼圖設成 `./assets` 讓草稿截圖自然落進 `raw/assets/` 不會外流；把新筆記預設落點設成 `raw/` 不怕手滑發佈；同時準備好 `article.md` 與 `concept.md` 兩張範本，寫新文按一下就能帶入標準檔頭。
+- **白話解釋這一步在做什麼**：這一步是幫你把「書房（Obsidian）」佈置到一打開就順手：
+  - 把 Vault 設在 `content/`，讓左側欄只看得到文章。
+  - 把貼圖設成 `./assets`，讓草稿截圖自然落進 `raw/assets/` 不會外流。
+  - 把新筆記預設落點設成 `raw/`，不怕手滑發佈。
+  - 準備好 `article.md` 與 `concept.md` 兩張範本，寫新文按一下就能帶入標準檔頭。
 
 ---
 
@@ -140,7 +156,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\wiki-lint.ps1
 [FAIL] 1. Valid UTF-8 no-BOM & CRLF vault passes with 0 errors and 0 warnings
   ExitCode: 99
   Output:
-MISSING_SCRIPT: C:\Users\TMP-214\Downloads\DevOps\scripts\wiki-lint.ps1 not found
+MISSING_SCRIPT: <專案>\scripts\wiki-lint.ps1 not found
 ...（共 9 題皆因 MISSING_SCRIPT 失敗）
 Test Summary: 0 passed, 9 failed
 
@@ -159,7 +175,7 @@ Test Summary: 9 passed, 0 failed
 
 --- REAL VAULT LINT ---
 ========================================
- LLM Wiki 本地審查報告 (C:\Users\TMP-214\Downloads\DevOps\content)
+ LLM Wiki 本地審查報告 (<專案>\content)
 ========================================
 
 [ERRORS] 阻斷型錯誤 (0)
@@ -188,7 +204,7 @@ Test Summary: 9 passed, 0 failed
 ### 步驟 1-5：撰寫繁體中文 `README.md` 操作手冊
 
 - **步驟目的**：將 Obsidian 開啟教學、日常寫作與 AI 協作四步驟、GitHub Pages 首次設定方式與選配本機 Node.js 22 預覽指令整理成專案首頁手冊。
-- **實際執行的操作**：建立 `C:\Users\TMP-214\Downloads\DevOps\README.md` 並納入首次 Git 提交。
+- **實際執行的操作**：在專案根目錄建立 `README.md` 並納入首次 Git 提交。
 - **實際 GitHub 網頁截圖**：
 
 ![[github-readme-view.png|GitHub README.md 實際渲染畫面，顯示專案目錄與操作手冊]]
@@ -201,12 +217,14 @@ Test Summary: 9 passed, 0 failed
 
 ### 步驟 2-1：`git init` 初始化 `main` 分支與 `.gitignore` 防護測試
 
-- **步驟目的**：在 `C:\Users\TMP-214\Downloads\DevOps` 建立全新的本地 Git 倉庫並指定主分支為 `main`，同時實測 `.gitignore` 是否真的擋住私密草稿、截圖與個人視窗暫存檔。
+- **步驟目的**：在專案資料夾建立全新的本地 Git 倉庫並指定主分支為 `main`，同時實測 `.gitignore` 是否真的擋住私密草稿、截圖與個人視窗暫存檔。
 - **實際執行的指令**：
 
 ```powershell
 git init -b main
-git check-ignore -v content/raw/secret.md content/raw/assets/shot.png content/.obsidian/workspace.json DevOps/歡迎.md
+git check-ignore -v `
+  content/raw/secret.md content/raw/assets/shot.png `
+  content/.obsidian/workspace.json DevOps/歡迎.md
 git check-ignore -v content/raw/README.md content/.obsidian/app.json
 ```
 
@@ -214,7 +232,7 @@ git check-ignore -v content/raw/README.md content/.obsidian/app.json
   *(註：此步驟於非互動終端執行，無獨立視窗截圖，以下貼上實際執行輸出原文；實際上傳後未見私密草稿的網頁佐證可對照步驟 1-2 的 `github-raw-privacy.png`。)*
 
 ```text
-Initialized empty Git repository in C:/Users/TMP-214/Downloads/DevOps/.git/
+Initialized empty Git repository in <專案>/.git/
 --- CHECK IGNORE (MUST BE IGNORED) ---
 .gitignore:8:content/raw/*	content/raw/secret.md
 .gitignore:8:content/raw/*	content/raw/assets/shot.png
@@ -224,7 +242,9 @@ Initialized empty Git repository in C:/Users/TMP-214/Downloads/DevOps/.git/
 .gitignore:9:!content/raw/README.md	content/raw/README.md
 ```
 
-- **白話解釋這一步在做什麼**：`git init -b main` 等於在資料夾裡裝上「時光機（版本控制）」並把主線取名為 `main`；接著用 `git check-ignore -v` 測試 `.gitignore` 忽略名單，親眼確認私密草稿、草稿截圖、Obsidian 個人視窗狀態和本機實驗資料夾都會被擋在門外，只有 `content/raw/README.md` 和共用設定檔會被放行。
+- **白話解釋這一步在做什麼**：`git init -b main` 等於在資料夾裡裝上「時光機（版本控制）」並把主線取名為 `main`。
+
+  接著用 `git check-ignore -v` 測試 `.gitignore` 忽略名單，親眼確認私密草稿、草稿截圖、Obsidian 個人視窗狀態和本機實驗資料夾都會被擋在門外，只有 `content/raw/README.md` 和共用設定檔會被放行。
 
 ---
 
@@ -234,7 +254,24 @@ Initialized empty Git repository in C:/Users/TMP-214/Downloads/DevOps/.git/
 - **實際執行的指令**：
 
 ```powershell
-git add .github/workflows/deploy.yml .gitignore .gitattributes .node-version .npmrc .prettierignore .prettierrc AGENTS.md WIKI_SCHEMA.md wiki-log.md README.md quartz/ quartz.config.ts quartz.layout.ts package.json package-lock.json tsconfig.json globals.d.ts index.d.ts Dockerfile LICENSE.txt CODE_OF_CONDUCT.md content/index.md content/articles/ content/wiki/ content/assets/.gitkeep content/raw/README.md content/templates/ content/.obsidian/app.json content/.obsidian/core-plugins.json content/.obsidian/templates.json scripts/wiki-lint.ps1 scripts/test-wiki-lint.ps1 docs/superpowers/
+# 設定檔與說明文件
+git add .github/workflows/deploy.yml .gitignore .gitattributes `
+  .node-version .npmrc .prettierignore .prettierrc `
+  AGENTS.md WIKI_SCHEMA.md wiki-log.md README.md `
+  Dockerfile LICENSE.txt CODE_OF_CONDUCT.md docs/superpowers/
+
+# Quartz 引擎與套件設定
+git add quartz/ quartz.config.ts quartz.layout.ts `
+  package.json package-lock.json tsconfig.json globals.d.ts index.d.ts
+
+# 文章、範本與 Obsidian 共用設定
+git add content/index.md content/articles/ content/wiki/ `
+  content/assets/.gitkeep content/raw/README.md content/templates/ `
+  content/.obsidian/app.json content/.obsidian/core-plugins.json `
+  content/.obsidian/templates.json
+
+# 檢查腳本
+git add scripts/wiki-lint.ps1 scripts/test-wiki-lint.ps1
 
 # 稽核暫存區內（扣除 quartz/ 核心引擎外）的所有檔案清單
 git diff --cached --name-only | Where-Object { $_ -notmatch '^quartz/' } | Sort-Object
@@ -326,7 +363,7 @@ git rev-parse HEAD
 
 ### 步驟 2-4：`git remote add` 綁定遠端 GitHub 倉庫
 
-- **步驟目的**：把本機 `Downloads\DevOps` 倉庫與 GitHub 上新建的公開倉庫 `https://github.com/MaoChen-Yang/cloud-devops-notes.git` 連結起來，並取名為預設遠端代號 `origin`。
+- **步驟目的**：把本機的專案倉庫與 GitHub 上新建的公開倉庫 `https://github.com/MaoChen-Yang/cloud-devops-notes.git` 連結起來，並取名為預設遠端代號 `origin`。
 - **實際執行的指令**：
 
 ```powershell
@@ -389,13 +426,15 @@ branch 'main' set up to track 'origin/main'.
 
 - **白話解釋這一步在做什麼**：從截圖可以清楚看到：
   1. `05ff81c` 與 `82e800e` 兩筆提交都已順利出現在 GitHub 的 `main` 分支上。
-  2. GitHub Actions 的 `Deploy Quartz site to GitHub Pages #1` 在推送後馬上自動啟動執行；畫面上的紅色叉號（`1 / 2`）代表編譯與部署兩個工作裡有一個失敗，原因是 **Repo 的 Settings → Pages → Source 尚未切換為 `GitHub Actions`**（所以首次造訪 `https://maochen-yang.github.io/cloud-devops-notes/` 仍是 404）。只要在 GitHub 設定開啟 GitHub Actions 作為 Pages 來源並重跑 workflow，部落格就會正式上線！
+  2. GitHub Actions 的 `Deploy Quartz site to GitHub Pages #1` 在推送後馬上自動啟動執行；畫面上的紅色叉號（`1 / 2`）代表編譯與部署兩個工作裡有一個失敗，原因是 **Repo 的 Settings → Pages → Source 尚未切換為 `GitHub Actions`**（所以首次造訪 `https://maochen-yang.github.io/cloud-devops-notes/` 仍是 404）。
+
+     只要在 GitHub 設定開啟 GitHub Actions 作為 Pages 來源並重跑 workflow，部落格就會正式上線！
 
 > **後續更新**：這裡的紅色叉號與 404 是 Pages 啟用前的狀態。Pages 後來已啟用，網站也正常上線，過程見下方步驟 3-1。
 
 ---
 
-## 後續進展：GitHub Pages 正式上線與 Cua Driver 驗證
+## 後續進展：GitHub Pages 正式上線
 
 ### 步驟 3-1：啟用 GitHub Pages、排查 Linux 建置權限並驗證部落格上線
 
@@ -431,49 +470,6 @@ URL=https://maochen-yang.github.io/cloud-devops-notes/assets/github-repo-home.pn
 ![[github-pages-live-home.png|GitHub Pages 公開部落格首頁截圖，顯示繁體中文導覽與右側關係圖譜]]
 
 - **白話解釋這一步在做什麼**：把 GitHub Pages 的發佈開關切到 `GitHub Actions` 後，我們實戰解了一個很經典的跨平台（Windows → Linux）DevOps 小地雷：Windows 沒有檔案執行權限位元，所以改用 `node` 直接啟動建置腳本，立刻讓 Run #4 亮綠燈、30 秒內把整個繁中部落格（含關聯圖譜與反向連結）送上公開網址。
-
----
-
-### 步驟 3-2：安裝 Cua Driver 本體、專案範圍 MCP 註冊與無害桌面驗證
-
-- **步驟目的**：僅安裝開源專案 `trycua/cua` 的 Cua Driver 本體（不裝 Cua Spaces App、不登入帳號、不設為全域或連接其他 Agent），以本專案專屬 MCP 接上 Antigravity，並以唯讀指令完成無害驗證。
-- **實際執行的操作與指令**：
-  1. 讀取官方安裝腳本 `https://cua.ai/driver/install.ps1` 與 `trycua/cua` GitHub Releases，確認穩定版本為 **`cua-driver 0.73.7`**（`cua-driver-rs-v0.73.7`）。
-  2. 為避免預設安裝腳本自動連接 Claude Code / Codex / Cursor 或建立開機排程，下載官方腳本後以隔離參數執行：
-
-```powershell
-$env:CUA_DRIVER_NO_CONNECT = "1"
-$env:CUA_DRIVER_NO_TEST = "1"
-powershell -NoProfile -ExecutionPolicy Bypass -File "<scratch>\cua-driver-install.ps1" -NoConnect -NoAutoStart -NoTest
-
-# 系統體檢與無害唯讀驗證（透過 cua-driver.exe mcp --direct 執行 initialize、get_screen_size、list_windows）
-cua-driver.exe doctor
-```
-
-  3. 於本專案 `.agents/plugins/cua-driver/` 建立 `plugin.json` 與 `mcp_config.json`（使用 `args: ["mcp", "--direct"]`，僅限本專案隨開隨用，且**不納入公開 Git Repo**）。
-- **實際輸出原文**：
-  *(註：此步驟於非互動終端驗證，且為避免在公開文章揭露個人桌面視窗細節，故貼上精簡後的實際驗證結果原文。)*
-
-```text
-==> verified cua-driver-rs-0.73.7-windows-x86_64.zip against SHA256SUMS
-==> verified the Authenticode signatures of the staged executables
-cua-driver 0.73.7
-
-[ok  ] binary: cua-driver 0.73.7 (x86_64-windows)
-[ok  ] interactive session: session 5 has an attached interactive desktop
-[ok  ] UI Automation: CoCreateInstance(CUIAutomation) succeeded
-[ok  ] EnumWindows visible: 15 windows
-
-# MCP stdio 握手與唯讀工具實測（EXIT=0）：
-serverInfo: { name: "cua-driver", version: "0.73.7" }
-get_screen_size -> Main display: 1920x1200 pixels @ 1.5x
-list_windows    -> Found 15 window(s) across 11 app(s); 14 on-screen
-
-# 隔離確認：
-AUTOSTART_TASK_EXISTS=False | SPACES_APP_EXISTS=False | GLOBAL_SKILL_EXISTS=False
-```
-
-- **白話解釋這一步在做什麼**：替本專案裝上可控的桌面自動化驅動（Cua Driver 0.73.7），同時嚴守安全邊界——只裝核心驅動、不註冊全域、不開背景常駐、不進公開 Repo，並用「讀螢幕解析度與視窗清單」這類完全不會動到任何檔案或帳號的唯讀呼叫確認連線正常。
 
 ---
 

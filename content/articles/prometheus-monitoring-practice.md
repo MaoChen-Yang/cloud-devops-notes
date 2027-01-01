@@ -2,7 +2,7 @@
 title: "Prometheus 監控實作：從指標收集到告警"
 description: "以 Nginx、nginx-prometheus-exporter 與 Prometheus 串起完整監控鏈路：設定內部狀態頁、5 秒定時抓取、PromQL 速率查詢、內建圖表觀察，以及斷線與流量暴增兩條告警規則的實測紀錄。"
 date: 2026-12-28
-updated: 2026-12-28
+updated: 2027-01-01
 type: article
 tags:
   - devops/prometheus
@@ -15,7 +15,9 @@ aliases:
   - "Prometheus 監控實作"
 ---
 
-網站容器顯示 `Up`，不代表訪客真的看得到頁面，更看不出當下有多少流量湧進來。這份筆記記錄透過 GitHub Codespaces（練習倉庫 [MaoChen-Yang/cxcxc-monitoring-lab](https://github.com/MaoChen-Yang/cxcxc-monitoring-lab)）搭配 Docker Compose，從零把 **Nginx → Exporter → Prometheus → 告警規則** 整條監控鏈路串起來的 29 個實作步驟，以及操作時遇到的插曲與如實收尾狀況。
+網站容器顯示 `Up`，不代表訪客真的看得到頁面，更看不出當下有多少流量湧進來。
+
+這份筆記記錄透過 GitHub Codespaces（練習倉庫 [MaoChen-Yang/cxcxc-monitoring-lab](https://github.com/MaoChen-Yang/cxcxc-monitoring-lab)）搭配 Docker Compose，從零把 **Nginx → Exporter → Prometheus → 告警規則** 整條監控鏈路串起來的 29 個實作步驟，以及操作時遇到的插曲與如實收尾狀況。
 
 > **截圖說明**：文章內的截圖位置保留為 placeholder，後續補上遮蔽網址與環境資訊後的實測畫面。
 
@@ -170,7 +172,9 @@ while true; do curl -s -o /dev/null localhost:8080; done
 - `Alerts` 顯示 **`FIRING (1) / INACTIVE (1)`**：`CxcxcTrafficSpike` 亮紅燈（`Active Since: 43.382s`、`Value: 80.73`），而 `CxcxcWebDown` 依然維持綠燈 `INACTIVE`——兩條規則各自獨立判斷，一眼就能區分是「網站掛掉」還是「活著但被爆量打到」。
 
 ### 動作 28 的如實紀錄與收尾
-停止 `curl` 壓測迴圈後，在 `Graph` 尾端已經看到 RPS 曲線開始往下回落。不過當時**沒有再等滿 1 分鐘讓 `CxcxcTrafficSpike` 自動解除回到 `INACTIVE`，就直接執行 `docker compose down` 關閉並清除三個容器與 `cxcxc_default` 網路**。因此這條規則的自動解除畫面並未實際截圖驗證，這裡如實記錄，不補造未完成的結果。
+停止 `curl` 壓測迴圈後，在 `Graph` 尾端已經看到 RPS 曲線開始往下回落。
+
+不過當時**沒有再等滿 1 分鐘讓 `CxcxcTrafficSpike` 自動解除回到 `INACTIVE`，就直接執行 `docker compose down` 關閉並清除三個容器與 `cxcxc_default` 網路**。因此這條規則的自動解除畫面並未實際截圖驗證，這裡如實記錄，不補造未完成的結果。
 
 > **[截圖 Placeholder]** 預留 `CxcxcWebDown` 的 `PENDING → FIRING → INACTIVE` 狀態與 `CxcxcTrafficSpike` 衝破 `109 RPS` 亮紅燈畫面（待補遮蔽後截圖）。
 

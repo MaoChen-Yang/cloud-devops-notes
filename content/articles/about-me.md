@@ -42,7 +42,7 @@ aliases:
 ## 證照與語言
 
 - **Google Cybersecurity Professional Certificate**（2024-12-13）：[Coursera 驗證連結](https://coursera.org/verify/professional-cert/KOTUXT3LLMWP)
-- **TOEIC 855**
+- **TOEIC 855**（2025-08）
 
 ## 技能
 

@@ -25,10 +25,6 @@ aliases:
 <div class="hero-actions" role="group" aria-label="快速連結">
   <a class="hero-btn hero-btn-primary" href="https://github.com/MaoChen-Yang">GitHub</a>
   <a class="hero-btn" href="./articles/about-me">關於我</a>
-  <!-- TODO: 補上公開聯絡方式後，將下方 span 換成 <a class="hero-btn" href="...">聯絡方式</a> -->
-  <span class="hero-btn hero-btn-disabled" aria-disabled="true">聯絡方式（待補）</span>
-  <!-- TODO: 補上公開履歷連結後，將下方 span 換成 <a class="hero-btn" href="...">履歷</a> -->
-  <span class="hero-btn hero-btn-disabled" aria-disabled="true">履歷（待補）</span>
 </div>
 
 ---

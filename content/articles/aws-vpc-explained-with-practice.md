@@ -2,7 +2,7 @@
 title: "看懂 AWS VPC：用社區門禁拆解子網路、路由表、IGW、NAT 與安全群組"
 description: "用封閉社區與門禁比喻拆解 AWS VPC、子網路、路由表、IGW、NAT Gateway 與安全群組的分工，結合 AWS 十章實作與 Luanti 安全群組攻防經驗，並附互動式 VPC 封包闖關小遊戲。"
 date: 2026-12-30
-updated: 2026-12-31
+updated: 2027-01-01
 type: article
 tags:
   - aws/architecture
@@ -19,7 +19,7 @@ aliases:
 
 把整個 AWS 雲端網路想像成一座**自己蓋的封閉式社區**，每個元件對應到現實生活裡的門牌、路標、大門與警衛，整個架構就會清楚很多。這篇整理六大核心元件的白話分工，結合 [[aws-classic-architecture-ten-chapters|AWS 十章實作]] 與 [[luanti-r5-monitoring-postmortem|Luanti 攻防演練]] 真正踩過的坑，文末也附上一個可以直接在網頁上動手測試封包路徑的互動小遊戲。
 
-> **隱私與截圖說明**：文內僅使用通用範例網段（如 `10.0.0.0/16`）與角色代號 `R1`～`R7`，不含 AWS 帳號 ID、真實公開 IP、Email 或內部資訊；實作截圖保留 placeholder，待整理遮蔽後再補上。
+> **隱私與截圖說明**：文內僅使用通用範例網段（如 `10.0.0.0/16`）與角色代號 `R1`～`R7`，不含 AWS 帳號 ID、真實公開 IP、Email 或內部資訊；實作截圖已裁切或遮蔽相關資訊。
 
 ---
 
@@ -106,7 +106,11 @@ flowchart LR
 2. **往內看伺服器日誌**：查詢 CloudWatch Logs Insights，發現故障期間 **Nginx 日誌筆數為 `0`**。這直接反證封包「根本沒碰到 EC2 裡的 Nginx」，問題鎖定在主機外圍的網路或安全群組。
 3. **查稽核紀錄抓兇手**：翻開 CloudTrail，立刻抓到 `RevokeSecurityGroupIngress` 事件，確認是安全群組入站規則被移除；把 `HTTP 80` 補回後，四組告警馬上恢復綠燈。
 
-> **[截圖 Placeholder]** 此處預留 **VPC 資源對應圖（`course-site-vpc` 子網路、路由表與 IGW 連線關係）** 截圖（公開前請遮蔽帳號 ID 與資源真實 ID）。
+`course-site-vpc` 的資源對應圖，以及規則被刪後金絲雀回報的逾時：
+
+![[aws-vpc-resource-map.png|course-site-vpc 資源對應圖，顯示子網路、路由表與網際網路閘道的連線]]
+
+![[aws-canary-timeout.png|金絲雀成功率掉到 0%，錯誤為 ERR_CONNECTION_TIMED_OUT]]
 
 ### 案例二：Luanti 攻防實戰——不開 SSH 門，以及安全群組被清空的即時反應
 在 [[luanti-r5-monitoring-postmortem|Luanti 遊戲伺服器攻防演練]] 中，團隊把遊戲主機架在雪梨區域，安全群組採取極簡暴露策略：
@@ -114,7 +118,13 @@ flowchart LR
 - 第二波互攻時，敵對組兩度清空安全群組的入站規則，導致玩家封包直接被擋在門外。所幸監控端部署了 `luanti-g4-sg-change` 異動告警（全場觸發 4 次）與外部 `UDP 30000` 偵測，在 **1～3 分鐘內**就寄信通知，由負責網路與防火牆的 `R3` 迅速補回規則恢復服務。
 - 這場實戰也印證了一件事：**安全群組是第一道也是最容易被誤改的防線**——除了遵循最小開放原則，更應該把安全群組異動納入自動化告警。
 
-> **[截圖 Placeholder]** 此處預留 **安全群組最小開放規則與異動告警觸發紀錄** 截圖（公開前請遮蔽 Security Group ID、帳號 ID 與公開 IP）。
+最小開放規則的例子，取自十章實作的 `course-site-web` 安全群組，只有 HTTP 80 與限定來源的 SSH 22：
+
+![[aws-security-group-rules.png|course-site-web 安全群組的 2 條傳入規則，分別是 SSH 與 HTTP]]
+
+Luanti 環境的 `luanti-g4-sg-change` 告警設定，1 分鐘內有 1 次異動就會觸發（拍攝時狀態已恢復正常）：
+
+![[aws-sg-change-alarm.png|CloudWatch 警示清單中的 luanti-g4-sg-change，條件為 SecurityGroupChange 大於等於 1 次]]
 
 ---
 

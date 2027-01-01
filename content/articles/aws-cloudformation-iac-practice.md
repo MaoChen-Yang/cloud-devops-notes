@@ -2,7 +2,7 @@
 title: "AWS CloudFormation 基礎設施即程式碼：用 YAML 範本一次建好 S3 與 VPC"
 description: "記錄 AWS CloudFormation 單元一（動作 1～5）實作：在雪梨區域（ap-southeast-2）拆解 v1_s3_vpc.yaml 的 Parameters、!Sub、!Ref 與 Outputs，一次建立包含 S3 與完整 VPC 網路的 10 項雲端資源，並以 Template Studio 視覺化核對連線圖。"
 date: 2026-12-31
-updated: 2026-12-31
+updated: 2027-01-01
 type: article
 tags:
   - aws/architecture
@@ -18,7 +18,7 @@ aliases:
 
 **CloudFormation** 就是 AWS 原生的 **基礎設施即程式碼（IaC，Infrastructure as Code）** 工具——把整套雲端建築藍圖寫進一份 YAML 檔案，交給系統自動排程建立與清理。這篇整理 **單元一（動作 1～5）** 的實作重點。
 
-> **進度與隱私說明**：本篇記錄已完成的單元一（動作 1～5，實際部署專案 `CloudFormation-test` 位於雪梨區 `ap-southeast-2`）；後續單元二至單元六（動作 6～17）尚未完成，後續補齊後再更新。文中不含任何 12 碼 AWS 帳號 ID 或真實資源 ID，截圖保留 placeholder 待補上遮蔽圖。
+> **進度與隱私說明**：本篇記錄已完成的單元一（動作 1～5，實際部署專案 `CloudFormation-test` 位於雪梨區 `ap-southeast-2`）；後續單元二至單元六（動作 6～17）尚未完成，後續補齊後再更新。文中不含任何 12 碼 AWS 帳號 ID 或真實資源 ID，截圖已裁切或遮蔽相關資訊。
 
 ---
 
@@ -64,7 +64,17 @@ flowchart TB
 1. **驗收資源與輸出（動作 4）**：於「資源」分頁逐一核對 10 項資源皆達 `CREATE_COMPLETE`，再於「輸出」分頁確認 4 筆 `Outputs` 正確產生。
 2. **視覺化核對（動作 5）**：從「範本」分頁打開 **Template Studio** 切換至「畫布」檢視，可以直接核對 `AppVPC` 與子網路、路由表、安全群組及 `InternetGateway` 之間的包含與連線關係，與手動查表相比一目了然。
 
-> **[截圖 Placeholder]** 預留 `course-site-stack` 的「資源」分頁（10 項 `CREATE_COMPLETE`）、「輸出」分頁（4 筆 `Outputs`）與 Template Studio 畫布連線圖（公開前確認已遮蔽 12 碼帳號 ID）。
+「資源」分頁共 10 項，畫面拍到前 6 項，狀態都是 `CREATE_COMPLETE`：
+
+![[cloudformation-stack-resources.png|course-site-stack 資源分頁，列出的資源狀態皆為 CREATE_COMPLETE]]
+
+「輸出」分頁的 4 筆 `Outputs`：
+
+![[cloudformation-stack-outputs.png|course-site-stack 輸出分頁，列出儲存貯體、子網路、VPC 與安全群組共 4 筆輸出]]
+
+Template Studio 畫布上的資源連線：
+
+![[cloudformation-template-studio.png|Template Studio 畫布，顯示 AppVPC 內的子網路、路由表、安全群組與外部連線]]
 
 ---
 

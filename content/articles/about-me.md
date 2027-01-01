@@ -31,9 +31,9 @@ aliases:
 
 ## 經歷
 
-- 國科會計畫研究助理
-- 國家災害防救科技中心實習
-- 國家地震工程研究中心實習
+- 國科會計畫研究助理｜國立台北教育大學（2023/08–2026/03）
+- 國家地震工程研究中心實習（2024/07–2024/08）
+- 國家災害防救科技中心實習（2023/07–2023/08）
 
 ## 訓練
 
@@ -43,7 +43,6 @@ aliases:
 
 - **Google Cybersecurity Professional Certificate**（2024-12-13）：[Coursera 驗證連結](https://coursera.org/verify/professional-cert/KOTUXT3LLMWP)
 - **TOEIC 855**
-- **AWS SAA（Solutions Architect Associate）**：準備中（尚未取得）
 
 ## 技能
 

@@ -1,3 +1,283 @@
 @use "./base.scss";
 
-// put your custom CSS here!
+// 避免 100vw 含捲軸寬度造成微幅水平溢出
+html {
+  width: 100%;
+}
+
+// ---------- 1. 對比度修正（補齊 Quartz 預設 opacity 與行號色不足 4.5:1 的項目） ----------
+
+footer {
+  opacity: 1;
+  color: var(--gray);
+
+  & a {
+    color: var(--secondary);
+
+    &:hover {
+      color: var(--tertiary);
+    }
+  }
+}
+
+li.section-li > .section .meta {
+  opacity: 1;
+  color: var(--gray);
+}
+
+.explorer-content ul li > a {
+  opacity: 1;
+  color: var(--darkgray);
+
+  &.active {
+    color: var(--tertiary);
+    font-weight: 600;
+  }
+}
+
+.toc ul.toc-content.overflow > li > a {
+  color: var(--gray);
+  opacity: 1;
+
+  &:hover {
+    color: var(--tertiary);
+  }
+
+  &.in-view {
+    color: var(--dark);
+    font-weight: 600;
+    opacity: 1;
+  }
+}
+
+button.toc-header:focus-visible,
+.toc ul.toc-content a:focus-visible {
+  outline: 2px solid var(--secondary);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+// ---------- 2. 響應式目錄切換（1200px 以上右側欄；1200px 以下文章開頭可收合） ----------
+
+.page-header .toc {
+  display: none;
+}
+
+.sidebar.right > .toc {
+  display: flex;
+}
+
+@media all and (max-width: 1199.98px) {
+  .sidebar.right > .toc {
+    display: none;
+  }
+
+  .page-header .toc {
+    display: flex;
+    flex: 0 0 auto;
+    margin: 1rem 0 1.25rem;
+    border: 1px solid var(--lightgray);
+    border-radius: 6px;
+    background-color: var(--light);
+    max-width: 40rem;
+
+    &:has(button.toc-header.collapsed) {
+      flex: 0 0 auto;
+      min-height: auto;
+    }
+
+    & button.toc-header {
+      width: 100%;
+      min-height: 2.75rem;
+      padding: 0.65rem 0.9rem;
+      justify-content: space-between;
+      box-sizing: border-box;
+    }
+
+    & ul.toc-content.overflow {
+      box-sizing: border-box;
+      width: 100%;
+      margin: 0;
+      padding: 0.25rem 1.25rem 0.75rem 0.9rem;
+      max-height: min(60vh, 24rem);
+      border-top: 1px solid var(--lightgray);
+
+      & > li > a {
+        display: block;
+        padding: 0.35rem 0;
+        line-height: 1.5;
+        overflow-wrap: break-word;
+      }
+
+      &.collapsed {
+        padding: 0;
+        border-top: none;
+        max-height: 0;
+      }
+    }
+  }
+}
+
+// ---------- 3. 中文行距、閱讀欄寬與左緣對齊 ----------
+
+// 僅限制內文與標題寬度（約 40 個中文字），讓程式碼、表格與圖片可延伸至整欄
+article > p:not(:has(> img)),
+article > ul,
+article > ol,
+article > blockquote,
+article > h1,
+article > h2,
+article > h3,
+article > h4,
+article > h5,
+article > h6 {
+  max-width: 40rem;
+}
+
+article p,
+article li,
+article blockquote {
+  line-height: 1.8;
+}
+
+article li + li {
+  margin-top: 0.35rem;
+}
+
+// 確保 Grid 欄位在平板與手機不因寬表格或長程式碼被撐開
+.page > #quartz-body {
+  @media all and (max-width: 799.98px) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  @media all and (min-width: 800px) and (max-width: 1199.98px) {
+    grid-template-columns: 320px minmax(0, 1fr);
+  }
+
+  & .center,
+  & article {
+    min-width: 0;
+    max-width: 100%;
+  }
+}
+
+// 修正手機版檔案導覽抽屜因 #quartz-body 左右留白向右凸出 1rem 的問題，並避免長標題緊貼搜尋框
+@media all and (max-width: 800px) {
+  .explorer .explorer-content {
+    left: -1rem;
+    width: 100vw;
+    max-width: 100vw;
+  }
+
+  .sidebar.left .page-title {
+    font-size: 1.1rem;
+    line-height: 1.3;
+    margin-right: 0.5rem;
+  }
+}
+
+// ---------- 4. 程式碼區塊、行內程式碼與表格 ----------
+
+figure[data-rehype-pretty-code-figure] {
+  max-width: 100%;
+  margin: 1.25rem 0;
+
+  & > [data-rehype-pretty-code-title] {
+    color: var(--darkgray);
+    background-color: var(--highlight);
+  }
+}
+
+pre {
+  max-width: 100%;
+  padding: 0;
+  background-color: #f4f3f3;
+  border: 1px solid var(--lightgray);
+  border-radius: 6px;
+  overflow-x: auto;
+
+  & > code {
+    font-size: 0.875rem;
+    line-height: 1.65;
+    padding: 0.85rem 0;
+
+    & > [data-line] {
+      padding: 0 0.85rem;
+
+      &::before {
+        color: var(--gray);
+      }
+    }
+  }
+}
+
+:root[saved-theme="dark"] pre {
+  background-color: #1f1f23;
+}
+
+// 行內長程式碼與網址在手機可自動換行，避免撐出橫向捲軸
+p code,
+li code,
+blockquote code,
+article a:not(.tag-link) {
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+td code,
+th code {
+  overflow-wrap: break-word;
+}
+
+.table-container {
+  display: block;
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  margin: 1.25rem 0;
+  border: 1px solid var(--lightgray);
+  border-radius: 6px;
+
+  & > table {
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    border-collapse: collapse;
+    font-size: 0.9375rem;
+
+    & > * {
+      line-height: 1.6;
+    }
+
+    & th,
+    & td {
+      min-width: 7.5rem;
+      padding: 0.65rem 0.85rem;
+      vertical-align: top;
+      border-right: 1px solid var(--lightgray);
+
+      &:last-child {
+        border-right: none;
+      }
+    }
+
+    & thead th {
+      background-color: var(--highlight);
+      color: var(--dark);
+      font-weight: 600;
+      border-bottom: 2px solid var(--gray);
+    }
+
+    & tbody tr {
+      border-bottom: 1px solid var(--lightgray);
+
+      &:last-child {
+        border-bottom: none;
+      }
+    }
+
+    & tbody td {
+      color: var(--darkgray);
+    }
+  }
+}

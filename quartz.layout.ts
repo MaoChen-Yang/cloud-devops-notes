@@ -25,6 +25,11 @@ export const defaultContentPageLayout: PageLayout = {
     Component.ArticleTitle(),
     Component.ContentMeta(),
     Component.TagList(),
+    // 1200px 以下由 custom.scss 顯示此處的可收合目錄；首頁與無標題頁面不渲染
+    Component.ConditionalRender({
+      component: Component.TableOfContents(),
+      condition: (page) => page.fileData.slug !== "index" && (page.fileData.toc?.length ?? 0) > 0,
+    }),
   ],
   left: [
     Component.PageTitle(),

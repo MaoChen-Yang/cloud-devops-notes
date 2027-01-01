@@ -49,3 +49,4 @@
 - **[PUBLISH]** 補上第五批實作截圖（階段 5）：`kubernetes-cluster-setup`、`kubernetes-wordpress-deployment`；並依實際部署修正 WordPress 文章的 Service 類型與 NodePort，補充練習環境差異與 NFS 未掛載的排錯；共 10 張圖，經作者核准。
 - **[PUBLISH]** 補上第三批實作截圖（階段 5）：`luanti-r5-monitoring-postmortem` 共 4 個截圖位置、10 張圖，經作者核准；帳號 ID、組員 Email、訂閱 ID 與玩家資訊皆已裁切或遮蔽。
 - **[PUBLISH]** 補上第四批實作截圖（階段 5）：`cisco-nat-acl-ipsec-vpn-lab`、`cisco-network-foundations`、`kali-wireshark-security-practice`、`linux-server-vmware-practice`；移除無可用截圖的 vMotion 預留位置；共 13 張圖，經作者核准。
+- **[PUBLISH]** 改版求職入口首頁 `content/index.md` 與 `content/articles/about-me.md`：補上姓名、求職方向、可到職時間、待補按鈕列、四項精選作品、技能與佐證表、其他作品與精簡版全站索引；更新原創 `quartz/static/og-image.png`（1200×630）與 `quartz/static/icon.png`（200×200）；在 `quartz.config.ts` 設定 `CrawlLinks({ prettyLinks: false })` 修正站內連結文字截斷；於 `quartz/styles/custom.scss` 新增按鈕列深淺色與手機版樣式。

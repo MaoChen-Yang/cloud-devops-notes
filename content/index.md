@@ -2,7 +2,7 @@
 title: "茂辰的雲端與 DevOps 實作筆記"
 description: "楊茂辰（Eric Yang）｜雲端／DevOps／網路資安工程師求職作品集與實作筆記。防災與 GIS 研究背景，專注把系統架起來、接上監控，出事時查得出原因。"
 date: 2026-12-14
-updated: 2027-01-01
+updated: 2027-01-02
 type: moc
 tags:
   - aws/architecture

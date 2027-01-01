@@ -18,7 +18,7 @@ aliases:
 
 ## 簡介與求職方向
 
-楊茂辰（Eric Yang），防災與 GIS 研究背景，目前轉向雲端維運與網路資安領域。這個網站記錄動手做過的系統架設、監控告警、資安掃描與排錯過程。
+楊茂辰（Eric Yang），防災與 GIS 研究背景，轉向雲端。這個網站記錄動手做過的系統架設、監控告警、資安掃描與排錯過程。
 
 - **求職方向**：雲端／DevOps／網路資安
 - **可到職時間**：2027-01-29 結訓後
@@ -26,7 +26,7 @@ aliases:
 
 ## 學歷
 
-- 國立台北教育大學 社會與區域發展學系 碩士（2024–2026）
+- 國立台北教育大學 社會與區域發展學系 碩士（2024–2026，已畢業）
 - 國立台北教育大學 社會與區域發展學系 學士（2020–2024）
 
 ## 經歷
@@ -37,11 +37,11 @@ aliases:
 
 ## 訓練
 
-- 緯育 TibaMe「資安與雲端架構工程師養成班」，預計 2027-01-29 結訓
+- 緯育 TibaMe「資安與雲端架構工程師培訓班」（前身為中壢資策會網工班），預計 2027-01-29 結訓
 
 ## 證照與語言
 
-- **Google Cybersecurity Certificate**
+- **Google Cybersecurity Professional Certificate**（2024-12-13）：[Coursera 驗證連結](https://coursera.org/verify/professional-cert/KOTUXT3LLMWP)
 - **TOEIC 855**
 - **AWS SAA（Solutions Architect Associate）**：準備中（尚未取得）
 

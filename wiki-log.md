@@ -40,3 +40,5 @@
 
 - **[LINT]** 改善全站可讀性（階段 1）：調整 `quartz.config.ts` 深淺色票與 Shiki 語法主題（`github-light-high-contrast`／`github-dark-default`）並啟用 `TableOfContents({ collapseByDefault: true })`，於 `quartz.layout.ts` 的 `beforeBody` 加入條件式可收合目錄（排除首頁與無標題頁面），桌機右側欄目錄維持展開，並於 `quartz/styles/custom.scss` 補齊對比度、1200px 響應式目錄切換、中文 1.8 倍行距與約 40 字欄寬、程式碼區塊／表格留白與橫向捲動、手機版破版與長字換行修正；通過本機建置、`tsc --noEmit`、`wiki-lint.ps1`、單元測試及無頭瀏覽器六斷點／深淺色量測。
 - **[LINT]** 內容修正（階段 2）：更正 `aws-rds-postgresql-practice` 的 `course-site-stack` 來源與 Mermaid 架構圖語法、首頁第二波告警的敘述範圍；更新 `about-me` 學習方向；為 `devops-blog-setup-and-git-walkthrough` 的 Node.js 22 與 Pages 未啟用狀態、`docker-container-practice` 的動作 32 補註；`aws-classic-architecture-ten-chapters`、`aws-vpc-explained-with-practice`、`mysql-database-sql-practice` 的 `updated` 對齊實際修改日 2026-12-31。
+- **[INGEST]** 依 2026-12-31 攻防演練紀錄整理草稿 `content/articles/luanti-r5-monitoring-round-two.md`（R5 監控視角），維持 `draft: true`，待作者審查。
+- **[PUBLISH]** 依作者審查意見修訂 `content/articles/luanti-r5-monitoring-round-two.md`（註明 AI 代跑巡檢、登入實測與對時說明），改為 `draft: false` 並加入 `content/index.md`。

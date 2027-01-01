@@ -2,7 +2,7 @@
 title: "在 AWS 上從零蓋一座經典架構：十章實作紀錄"
 description: "記錄我在 AWS 雪梨區域（ap-southeast-2）透過主控台親手跑完十章、47 個動作的實作過程：從開專案設預算、建私有 S3 倉庫、劃 VPC 網路、開 EC2 跑網站、架監控與日誌破案，到最後反序清場歸零只留預算告警。"
 date: 2026-12-28
-updated: 2026-12-28
+updated: 2026-12-31
 type: article
 tags:
   - aws/architecture

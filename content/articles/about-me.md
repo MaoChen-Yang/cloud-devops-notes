@@ -2,7 +2,7 @@
 title: "關於我：雲端與 DevOps 學習筆記"
 description: "介紹我的雲端與 DevOps 學習方向、證照準備進度，以及透過 Branch 與 PR 安全更新部落格的實作紀錄"
 date: 2026-12-16
-updated: 2026-12-16
+updated: 2027-01-01
 type: article
 tags:
   - devops/git
@@ -17,7 +17,12 @@ aliases:
 
 我在學雲端與 DevOps，這裡是我的個人學習歷程部落格，記錄每一個動手實作的步驟、排錯經驗與觀念整理。
 
-- **目前準備方向**：AWS SAA（Solutions Architect Associate）、Git／GitHub 版本控制、CI/CD 自動化部署與資訊安全基礎。
+- **證照準備**：AWS SAA（Solutions Architect Associate），目前準備中。
+- **AWS 與基礎設施即程式碼**：做完[[aws-classic-architecture-ten-chapters|經典架構十章]]與 [[aws-rds-postgresql-practice|Amazon RDS 上雲實作]]，[[aws-cloudformation-iac-practice|CloudFormation]] 完成單元一，後續單元尚未完成。
+- **容器與 Kubernetes**：從 [[docker-container-practice|Docker 與 Compose]] 接到 [[kubernetes-cluster-setup|三節點 Kubernetes 叢集建置]]。
+- **監控與維運**：練習 [[prometheus-monitoring-practice|Prometheus 監控]]，也在 [[luanti-r5-monitoring-postmortem|遊戲伺服器攻防演練]]中負責監控與告警。
+- **網路與資安基礎**：[[cisco-nat-acl-ipsec-vpn-lab|Cisco NAT、ACL 與 IPSec VPN]]、[[trivy-prelaunch-security-scan|Trivy 上線前掃描]]。
+- **版本控制與自動化部署**：Git／GitHub 協作與 CI/CD，是上面這些練習共用的底子。
 - **部落格運作方式**：透過 Obsidian 本地撰寫與審查、LLM Wiki 維護雙向連結，再經由 GitHub Actions 的 `build → test → deploy` 三站自動發布到 GitHub Pages。
 
 ## 這篇文章怎麼上線的（5-1 Branch & PR 實作）

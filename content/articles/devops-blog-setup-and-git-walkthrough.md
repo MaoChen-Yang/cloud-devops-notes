@@ -2,7 +2,7 @@
 title: "從零建置 DevOps 部落格框架與 Git 上傳實戰紀錄"
 description: "依實際執行紀錄完整整理主題一（Quartz v4、Obsidian Vault、LLM Wiki、wiki-lint、README）、主題二（Git init/add/commit/remote/push 與 GitHub 檢查），以及 GitHub Pages 排錯上線與 Cua Driver 驗證的每一步指令、輸出與白話解析"
 date: 2026-12-14
-updated: 2026-12-14
+updated: 2027-01-01
 type: article
 tags:
   - devops/git
@@ -55,6 +55,8 @@ git version 2.56.0.windows.4
 
 Test-Path "...\quartz\i18n\locales\zh-TW.ts" -> True
 ```
+
+> **後續更新**：上面的 Node.js 22 是建站當時的設定，自動部署流程在 2026-12-28 已改用 Node.js 24。
 
 *(註：上述環境檢查於非互動終端執行，無獨立視窗畫面可擷取，故改貼實際輸出摘要；完整匯入並推送後的專案骨架可見下方 GitHub 實拍截圖。)*
 
@@ -388,6 +390,8 @@ branch 'main' set up to track 'origin/main'.
 - **白話解釋這一步在做什麼**：從截圖可以清楚看到：
   1. `05ff81c` 與 `82e800e` 兩筆提交都已順利出現在 GitHub 的 `main` 分支上。
   2. GitHub Actions 的 `Deploy Quartz site to GitHub Pages #1` 在推送後馬上自動啟動執行；畫面上的紅色叉號（`1 / 2`）代表編譯與部署兩個工作裡有一個失敗，原因是 **Repo 的 Settings → Pages → Source 尚未切換為 `GitHub Actions`**（所以首次造訪 `https://maochen-yang.github.io/cloud-devops-notes/` 仍是 404）。只要在 GitHub 設定開啟 GitHub Actions 作為 Pages 來源並重跑 workflow，部落格就會正式上線！
+
+> **後續更新**：這裡的紅色叉號與 404 是 Pages 啟用前的狀態。Pages 後來已啟用，網站也正常上線，過程見下方步驟 3-1。
 
 ---
 

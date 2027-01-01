@@ -2,7 +2,7 @@
 title: "Amazon RDS 上雲實作：從私有網路隔離、IAM 驗證到時間點還原與唯讀複本"
 description: "在 AWS 雪梨區域（ap-southeast-2）完整跑完 Amazon RDS for PostgreSQL 18.7 共 8 大單元、13 個子單元實作：涵蓋 CloudFormation 建置、私有子網路與安全群組鏈、Secrets Manager、100 萬筆資料還原、IAM 免密碼登入、Database Insights 調校、鎖定排錯、PITR 災難還原、改名無縫切換、監控指標、唯讀複本與反序清場。"
 date: 2026-12-31
-updated: 2026-12-31
+updated: 2027-01-01
 type: article
 tags:
   - aws/rds
@@ -31,7 +31,7 @@ aliases:
 ```mermaid
 flowchart LR
   Admin["維運者瀏覽器"] -->|"SSM Session Manager (免開 SSH 22)"| App["應用主機 cxcxc-app-host (t3.micro / AL2023)"]
-  App -->|"來源 <app-sg-id> → TCP 5432"| SG["資料庫安全群組 cxcxc-rds-sg"]
+  App -->|"來源：應用主機安全群組 → TCP 5432"| SG["資料庫安全群組 cxcxc-rds-sg"]
   SG --> Primary["RDS 主庫 cxcxc-reviews-db (PostgreSQL 18.7-R1)"]
   Primary -.->|"非同步複製 (約 0.2 秒)"| Replica["唯讀複本 cxcxc-reviews-db-replica"]
   App -.->|"讀取分流 (需自行指定端點)"| Replica
@@ -190,7 +190,7 @@ RDS 預設監控解析度為 5 分鐘，很容易把短暫尖峰抹平；實作�
 1. 刪除唯讀複本 `cxcxc-reviews-db-replica`。
 2. 刪除主庫 `cxcxc-reviews-db`（保留最終手動快照 `cxcxc-reviews-db-snapshot`，取消自動備份）。
 3. 移除手動新增的 IAM 內嵌政策 `ConnectReviewsDb`、RDS 子網路群組 `cxcxc-rds-subnets` 與安全群組 `cxcxc-rds-sg`。
-4. 刪除 CloudFormation 堆疊 `cxcxc-rds-lab`（保留先前十章練習的 `course-site-stack` 不動）。
+4. 刪除 CloudFormation 堆疊 `cxcxc-rds-lab`（保留 [[aws-cloudformation-iac-practice|CloudFormation 單元一]] 建立的 `course-site-stack` 不動）。
 5. 刪除練習用最終手動快照與 S3 暫存範本物件（`7.2 KB`）。
 6. 核對歸零：**RDS 資料庫 `0` 座、手動快照 `0` 份**。
 

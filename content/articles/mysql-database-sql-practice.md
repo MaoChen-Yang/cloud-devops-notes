@@ -2,7 +2,7 @@
 title: "MySQL 資料庫設計與 SQL 實作"
 description: "系統化整理關聯式資料庫正規化、主鍵與外來鍵約束、SQL 四大分類（DDL／DML／DQL／DCL）、JOIN 與分組統計、B-Tree 索引效能調校、交易 ACID 特性與邏輯備份觀念。"
 date: 2026-12-28
-updated: 2026-12-28
+updated: 2026-12-31
 type: article
 tags:
   - database/mysql

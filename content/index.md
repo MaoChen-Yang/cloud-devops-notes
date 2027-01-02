@@ -44,7 +44,8 @@ aliases:
 
 - **情境**：從零建置地端企業常見的網路服務與多主機虛擬化資料中心，理解公有雲託管服務底層的運作邏輯。
 - **角色**：個人於雙網段與巢狀虛擬化 Lab 完成建置與驗證。
-- **結果**：以 pfSense 處理 WAN／LAN 邊界防護、Port Forwarding 與規則封鎖，搭配 Ubuntu 24.04 LTS 架設 DHCP（`isc-dhcp-server`）、DNS（BIND9 正反解）、Nginx 反向代理、`fail2ban` 主機防禦、XigmaNAS 與 LibreNMS 監控；另於 VMware vSphere 巢狀 Lab 環境架設 Windows Server（AD DS／DC／DNS）、兩台 ESXi 與 vCenter，透過 iSCSI 掛載共用 VMFS Datastore，親手操作 Compute／Storage vMotion 不停機遷移，以及 vSphere HA（主機斷電後於健康節點自動重啟 VM）與 FT（透過 FT Logging 同步影子 VM 無縫接管）。
+- **Linux 與防火牆**：以 pfSense 處理 WAN／LAN 邊界防護、Port Forwarding 與規則封鎖，搭配 Ubuntu 24.04 LTS 架設 DHCP（`isc-dhcp-server`）、DNS（BIND9 正反解）、Nginx 反向代理、`fail2ban` 主機防禦、XigmaNAS 與 LibreNMS 監控。
+- **虛擬化與 AD**：於 VMware vSphere 巢狀 Lab 環境架設 Windows Server（AD DS／DC／DNS）、兩台 ESXi 與 vCenter，透過 iSCSI 掛載共用 VMFS Datastore，親手操作 Compute／Storage vMotion、HA 與 FT。
 - **連結**：[[linux-server-vmware-practice|Linux Server 與 VMware 虛擬化實作]]
 
 ### 3. Cisco 網路 Lab（VLAN／OSPF／NAT／ACL／IPSec，Packet Tracer）
@@ -58,7 +59,7 @@ aliases:
 
 - **情境**：建置私有網路隔離架構，並針對資料庫慢查詢、交易鎖定與誤刪資料進行排查與災難還原。
 - **角色**：個人實作 VPC 網路隔離、IAM 驗證與 RDS 維運演練。
-- **結果**：完成私有子網路、路由表、NAT Gateway 與安全群組鏈隔離；在 RDS 補上複合索引後平均延遲 `13,005.931 ms → 1.355 ms`（`pgbench`、10 條連線、120 秒）；以 `pg_blocking_pids()` 找出並中斷鎖定源頭；透過時間點還原（PITR）找回誤刪資料，筆數回到 `1,000,004`，並驗證唯讀複本。
+- **結果**：完成私有子網路、路由表與安全群組鏈隔離；在 RDS 補上複合索引後平均延遲 `13,005.931 ms → 1.355 ms`（`pgbench`、10 條連線、120 秒）；以 `pg_blocking_pids()` 找出並中斷鎖定源頭；透過時間點還原（PITR）找回誤刪資料，筆數回到 `1,000,004`，並驗證唯讀複本。
 - **連結**：[[aws-rds-postgresql-practice|Amazon RDS 上雲實作：從私有網路隔離、IAM 驗證到時間點還原與唯讀複本]]｜[[aws-vpc-explained-with-practice|看懂 AWS VPC]]｜[[aws-classic-architecture-ten-chapters|經典架構十章]]
 
 ---
@@ -71,7 +72,7 @@ aliases:
 
 *真實執行回放截圖，非即時、非官方警報。影像來源：農業部農村發展及水土保持署「土石流觀測站影像」，依[政府資料開放授權條款](https://data.gov.tw/license)使用，[來源與處理說明](https://maochen-yang.github.io/debris-flow-monitoring/web_gis/replay/source.html)。*
 
-碩士論文延伸作品，將全台土石流觀測站 CCTV 抓圖、YOLO11-seg 影像判釋與 FastAPI 值班監控台串連，以 Docker Compose 部署網頁服務與 Prometheus（6 項指標、5 條告警規則），並透過 GitHub Actions 執行自動測試與映像檔建置。監控台會將紅燈與異常站點置頂，斷網時可切換內建離線地圖；線上提供虛構資料展示版，以及 2027-01-02 對 63 個公開測站實測 10 分鐘的真實執行回放（期間全為綠燈，非即時、非官方警報）。
+碩士論文延伸作品，串連全台土石流觀測站 CCTV 抓圖、YOLO11-seg 影像判釋與 FastAPI 值班監控台，並以 Docker Compose 與 Prometheus 完成服務部署與監控。線上提供虛構資料展示版，以及 2027-01-02 對 63 個公開測站實測 10 分鐘的真實執行回放（期間全為綠燈）。
 
 - **連結**：[原始碼（GitHub）](https://github.com/MaoChen-Yang/debris-flow-monitoring)｜[線上 Demo（虛構資料）](https://maochen-yang.github.io/debris-flow-monitoring/)｜[真實執行回放](https://maochen-yang.github.io/debris-flow-monitoring/web_gis/console.html?replay=1)
 
@@ -83,7 +84,7 @@ aliases:
 |---|---|---|
 | Linux 與虛擬化 | pfSense 防火牆、Ubuntu 網路服務（DHCP、DNS、Nginx、fail2ban、XigmaNAS、LibreNMS）；VMware vSphere 巢狀 Lab（Windows Server AD／DC／DNS、vSwitch、iSCSI 共享儲存，親手操作 vMotion、HA 與 FT） | [[linux-server-vmware-practice\|Linux Server 與 VMware]] |
 | 網路與防火牆 | Cisco Packet Tracer Lab（IOS、VLAN、Trunk、單臂路由、靜態／OSPFv2 路由、NAT、Extended ACL、SSH 與 Site-to-Site IPSec VPN）；pfSense 邊界規則與 Port Forwarding | [[cisco-network-foundations\|Cisco 網路基礎]]、[[cisco-nat-acl-ipsec-vpn-lab\|NAT、ACL 與 IPSec VPN]]、[[linux-server-vmware-practice\|pfSense 防火牆]] |
-| 監控與維運 | CloudWatch Agent／儀表板／SNS 告警、EventBridge、S3 事件（AWS 演練），以及 Prometheus 指標與告警規則（無 Alertmanager） | [[luanti-r5-monitoring-round-two\|Luanti 第二次復盤]]、[[luanti-r5-monitoring-postmortem\|第一次復盤]]、[[prometheus-monitoring-practice\|Prometheus 實作]] |
+| 監控與維運 | CloudWatch Agent／儀表板／SNS 告警、EventBridge、S3 事件（AWS 演練），以及 Prometheus 指標與告警規則（未接通知） | [[luanti-r5-monitoring-round-two\|Luanti 第二次復盤]]、[[luanti-r5-monitoring-postmortem\|第一次復盤]]、[[prometheus-monitoring-practice\|Prometheus 實作]] |
 | AWS | 搭過 VPC、EC2、S3、IAM Role、CloudTrail、RDS 與唯讀複本；CloudFormation 只完成單元一 | [[aws-classic-architecture-ten-chapters\|經典架構十章]]、[[aws-vpc-explained-with-practice\|VPC 拆解]]、[[aws-rds-postgresql-practice\|RDS 實作]]、[[aws-cloudformation-iac-practice\|CloudFormation 單元一]] |
 | 容器與 CI/CD | Dockerfile 多階段建置瘦身、Compose 串多服務、Vagrant 三節點 K8s 與 WordPress 部署；Git 分支、PR、解衝突與 GitHub Actions 自動測試、建置與發佈 | [[docker-container-practice\|Docker 與 Compose]]、[[kubernetes-cluster-setup\|K8s 叢集建置]]、[[kubernetes-wordpress-deployment\|K8s WordPress 部署]]、[[hands-on-devops-course-1-1-to-6-2\|DevOps 1-1～6-2]] |
 | 資料庫 | MySQL 正規化與索引調校、RDS PostgreSQL 實作與時間點還原；容器 PostgreSQL 完成單元一至四 | [[mysql-database-sql-practice\|MySQL 與 SQL]]、[[postgresql-operations-practice\|PostgreSQL 單元一至四]]、[[aws-rds-postgresql-practice\|RDS 實作]] |

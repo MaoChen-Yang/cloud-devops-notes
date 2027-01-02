@@ -51,7 +51,7 @@ aliases:
   - **監控與維運演練**：[[luanti-r5-monitoring-round-two|Luanti 第二次攻防復盤]]、[[luanti-r5-monitoring-postmortem|Luanti 第一次攻防日記]]、[[prometheus-monitoring-practice|Prometheus 監控實作]]
   - **AWS 與資料庫**：[[aws-classic-architecture-ten-chapters|經典架構十章]]、[[aws-vpc-explained-with-practice|AWS VPC 拆解]]、[[aws-rds-postgresql-practice|Amazon RDS 上雲實作]]、[[aws-cloudformation-iac-practice|CloudFormation 單元一]]（單元一完成，後續單元未完成）
   - **容器、CI/CD 與資安**：[[docker-container-practice|Docker 與 Compose]]、[[kubernetes-cluster-setup|三節點 Kubernetes 叢集建置]]、[[hands-on-devops-course-1-1-to-6-2|Git 與 CI/CD 實作]]、[[trivy-prelaunch-security-scan|Trivy 上線前掃描]]（SBOM 尚未實作）
-- **研究與空間分析背景**：GIS（ArcGIS Pro、QGIS）、無人機傾斜攝影 3D 建模（碩士論文延伸為土石流即時監測系統）
+- **研究與空間分析背景**：GIS（ArcGIS Pro、QGIS）、無人機傾斜攝影 3D 建模；碩士論文延伸作品為土石流即時監測系統。
 
 ## 相關閱讀
 

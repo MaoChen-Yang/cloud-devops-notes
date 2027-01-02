@@ -47,7 +47,7 @@ aliases:
 ## 技能
 
 - **系統、網路與雲端維運實作**：詳細項目與佐證見首頁 [[index|技能與佐證]] 表格及下列文章
-  - **Linux、虛擬化與網路**：[[linux-server-vmware-practice|Linux Server、pfSense 與 VMware vSphere／Windows AD（Lab）]]、[[cisco-network-foundations|Cisco 網路基礎（Packet Tracer）]]、[[cisco-nat-acl-ipsec-vpn-lab|Cisco NAT、ACL 與 IPSec VPN（Packet Tracer）]]
+  - **Linux、虛擬化與網路**：[[linux-server-vmware-practice|Linux Server、pfSense 與 VMware vSphere／Windows AD（巢狀 Lab，親手操作 vMotion、HA 與 FT）]]、[[cisco-network-foundations|Cisco 網路基礎（Packet Tracer）]]、[[cisco-nat-acl-ipsec-vpn-lab|Cisco NAT、ACL 與 IPSec VPN（Packet Tracer）]]
   - **監控與維運演練**：[[luanti-r5-monitoring-round-two|Luanti 第二次攻防復盤]]、[[luanti-r5-monitoring-postmortem|Luanti 第一次攻防日記]]、[[prometheus-monitoring-practice|Prometheus 監控實作]]
   - **AWS 與資料庫**：[[aws-classic-architecture-ten-chapters|經典架構十章]]、[[aws-vpc-explained-with-practice|AWS VPC 拆解]]、[[aws-rds-postgresql-practice|Amazon RDS 上雲實作]]、[[aws-cloudformation-iac-practice|CloudFormation 單元一]]（單元一完成，後續單元未完成）
   - **容器、CI/CD 與資安**：[[docker-container-practice|Docker 與 Compose]]、[[kubernetes-cluster-setup|三節點 Kubernetes 叢集建置]]、[[hands-on-devops-course-1-1-to-6-2|Git 與 CI/CD 實作]]、[[trivy-prelaunch-security-scan|Trivy 上線前掃描]]（SBOM 尚未實作）

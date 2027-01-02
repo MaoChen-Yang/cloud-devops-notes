@@ -44,7 +44,7 @@ aliases:
 
 - **情境**：從零建置地端企業常見的網路服務與多主機虛擬化資料中心，理解公有雲託管服務底層的運作邏輯。
 - **角色**：個人於雙網段與巢狀虛擬化 Lab 完成建置與驗證。
-- **結果**：以 pfSense 處理 WAN／LAN 邊界防護、Port Forwarding 與規則封鎖，搭配 Ubuntu 24.04 LTS 架設 DHCP（`isc-dhcp-server`）、DNS（BIND9 正反解）、Nginx 反向代理、`fail2ban` 主機防禦、XigmaNAS 與 LibreNMS 監控；另於 VMware vSphere 巢狀 Lab 架設 Windows Server（AD DS／DC／DNS）、兩台 ESXi 與 vCenter，透過 iSCSI 掛載共用 VMFS Datastore，操作 Compute／Storage vMotion、HA 與 FT 機制。
+- **結果**：以 pfSense 處理 WAN／LAN 邊界防護、Port Forwarding 與規則封鎖，搭配 Ubuntu 24.04 LTS 架設 DHCP（`isc-dhcp-server`）、DNS（BIND9 正反解）、Nginx 反向代理、`fail2ban` 主機防禦、XigmaNAS 與 LibreNMS 監控；另於 VMware vSphere 巢狀 Lab 環境架設 Windows Server（AD DS／DC／DNS）、兩台 ESXi 與 vCenter，透過 iSCSI 掛載共用 VMFS Datastore，親手操作 Compute／Storage vMotion 不停機遷移，以及 vSphere HA（主機斷電後於健康節點自動重啟 VM）與 FT（透過 FT Logging 同步影子 VM 無縫接管）。
 - **連結**：[[linux-server-vmware-practice|Linux Server 與 VMware 虛擬化實作]]
 
 ### 3. Cisco 網路 Lab（VLAN／OSPF／NAT／ACL／IPSec，Packet Tracer）
@@ -81,7 +81,7 @@ aliases:
 
 | 技能領域 | 實際做過的事 | 佐證文章 |
 |---|---|---|
-| Linux 與虛擬化 | pfSense 防火牆、Ubuntu 網路服務（DHCP、DNS、Nginx、fail2ban、XigmaNAS、LibreNMS）；VMware vSphere 巢狀 Lab（Windows Server AD／DC／DNS、vSwitch、iSCSI、vMotion、HA／FT） | [[linux-server-vmware-practice\|Linux Server 與 VMware]] |
+| Linux 與虛擬化 | pfSense 防火牆、Ubuntu 網路服務（DHCP、DNS、Nginx、fail2ban、XigmaNAS、LibreNMS）；VMware vSphere 巢狀 Lab（Windows Server AD／DC／DNS、vSwitch、iSCSI 共享儲存，親手操作 vMotion、HA 與 FT） | [[linux-server-vmware-practice\|Linux Server 與 VMware]] |
 | 網路與防火牆 | Cisco Packet Tracer Lab（IOS、VLAN、Trunk、單臂路由、靜態／OSPFv2 路由、NAT、Extended ACL、SSH 與 Site-to-Site IPSec VPN）；pfSense 邊界規則與 Port Forwarding | [[cisco-network-foundations\|Cisco 網路基礎]]、[[cisco-nat-acl-ipsec-vpn-lab\|NAT、ACL 與 IPSec VPN]]、[[linux-server-vmware-practice\|pfSense 防火牆]] |
 | 監控與維運 | CloudWatch Agent／儀表板／SNS 告警、EventBridge、S3 事件（AWS 演練），以及 Prometheus 指標與告警規則（無 Alertmanager） | [[luanti-r5-monitoring-round-two\|Luanti 第二次復盤]]、[[luanti-r5-monitoring-postmortem\|第一次復盤]]、[[prometheus-monitoring-practice\|Prometheus 實作]] |
 | AWS | 搭過 VPC、EC2、S3、IAM Role、CloudTrail、RDS 與唯讀複本；CloudFormation 只完成單元一 | [[aws-classic-architecture-ten-chapters\|經典架構十章]]、[[aws-vpc-explained-with-practice\|VPC 拆解]]、[[aws-rds-postgresql-practice\|RDS 實作]]、[[aws-cloudformation-iac-practice\|CloudFormation 單元一]] |

@@ -37,8 +37,12 @@ aliases:
 
 - **情境**：值班人員無法同時盯上百支 CCTV。
 - **角色**：把 CCTV 抓圖、YOLO11-seg 影像判釋與 FastAPI 監控台串起來，以 Docker Compose 部署網頁與 Prometheus，並用 GitHub Actions 自動測試與建置映像檔。
-- **結果**：監控台把紅燈與異常站點排在最前面，斷網時可改用內建離線地圖；另有 6 項監控指標與 5 條告警規則。公開 Demo 使用虛構站點與合成影像。
-- **連結**：[原始碼（GitHub）](https://github.com/MaoChen-Yang/debris-flow-monitoring)｜[線上 Demo](https://maochen-yang.github.io/debris-flow-monitoring/)
+- **結果**：監控台把紅燈與異常站點排在最前面，斷網時可改用內建離線地圖；另有 6 項監控指標與 5 條告警規則。公開 Demo 使用虛構站點與合成影像；另有一段真實執行回放，是 2027-01-02 對 63 個公開測站實際判釋 10 分鐘的紀錄，期間全為綠燈。
+- **連結**：[原始碼（GitHub）](https://github.com/MaoChen-Yang/debris-flow-monitoring)｜[線上 Demo（虛構資料）](https://maochen-yang.github.io/debris-flow-monitoring/)｜[真實執行回放](https://maochen-yang.github.io/debris-flow-monitoring/web_gis/console.html?replay=1)
+
+![[debris-flow-real-replay.jpg|真實執行回放的影像牆：公開測站的錄影畫面與 AI 判釋結果，非即時、非官方警報]]
+
+*真實執行回放截圖，非即時、非官方警報。影像來源：農業部農村發展及水土保持署「土石流觀測站影像」，依[政府資料開放授權條款](https://data.gov.tw/license)使用，[來源與處理說明](https://maochen-yang.github.io/debris-flow-monitoring/web_gis/replay/source.html)。*
 
 ### 2. Luanti 第二次攻防復盤
 

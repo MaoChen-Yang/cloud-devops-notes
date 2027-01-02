@@ -55,3 +55,4 @@
 ## 2027-01-02
 
 - **[PUBLISH]** 更新 `content/assets/debris-flow-console-demo.png`，改為新版監控台的展示版截圖（虛構站點與合成影像），文字與連結不變。
+- **[PUBLISH]** 更新 `content/index.md` 精選作品第 1 項：新增土石流真實執行回放連結與影像牆截圖 `content/assets/debris-flow-real-replay.jpg`，並標示影像來源與授權。
